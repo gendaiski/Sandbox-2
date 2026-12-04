@@ -1,43 +1,53 @@
-# Phinite frontend experience
+# Phinite — video-referenced native frontend
 
-Open: https://phinite-experience.vercel.app/
+Public preview: https://phinite-experience.vercel.app/
 
-This is an independent native HTML/CSS/JavaScript frontend implementation informed by https://docs.phinite.ai/. It is not the official Phinite service or a copy of proprietary backend code. No sign-in, API key, paid account or backend is needed for this demonstration.
+Updated 4 December 2026 from five user-supplied Phinite tutorial recordings. This is an independent HTML/CSS/JavaScript frontend recreation, not Phinite's proprietary application or backend. No login, API key, external runtime dependency, or account is required. All editable data and test runs stay in this browser; export a backup using the header download button. Workspace settings provide import.
 
-## Populated case
+## Try the cases
 
-Acme asks to terminate a supplier agreement with 20 days' notice, while the fictional contract requires 30. Choose **Try the complete case**, click **Run case**, inspect the shortfall, then approve or reject the draft. Results appear in Sessions. Nothing is sent to an external service.
+1. **IT Help Desk - v2:** open its card, press **Test**, enter `EMP1001`, then request leave, software access, a hardware ticket or account assistance. Leave needs ordered ISO dates, e.g. `2026-12-10 to 2026-12-12`. Software access pauses for review; **Open Approvals** → Approve or Reject, then return to the graph and Test to resume. The employee identity and previous requests remain in session memory. `No, done` ends the conversation.
+2. **Software approval agent:** a second, independent IT-support graph for testing approvals/rejection, graph-specific policy binding and recovery after reload.
+3. **Legal intake assistant:** preserved notice-period case. Test the fictional 20-day request against a 30-day contract minimum, inspect the result, and approve or reject the draft. Nothing is emailed.
+4. **Order Status Agent / custom graphs:** editable blueprint examples. These do not simulate arbitrary business logic. Their Test control explains this explicitly.
 
-## Functional UI
+The employee identities and contract are fictional. Conversation execution is deterministic. Edited prompts are stored but do not call an LLM. Model labels, integrations, MCP, package entries and environment settings are configuration demonstrations; adding a record does not install or connect a service. No real API credentials are requested. Builds and DEV/UAT/PROD assignment are local immutable snapshots, not cloud agent deployments. This static application itself is hosted publicly on Vercel.
 
-- Overview and case walkthrough.
-- Draggable graph blocks, rename/edit instructions, add/remove agents, connect/disconnect edges and zoom.
-- Editable sample knowledge text and configurable notice values; text import/download.
-- Deterministic native notice-check tool and test inputs.
-- Editable intent phrases and searchable local agent registry.
-- Test conversation, human review, session trace export.
-- Local environment labels and restorable graph/document snapshots.
-- Workspace JSON export/import/reset and local persistence.
-- Mobile layout and no external runtime/font dependencies.
+## Working interface
 
-Graph edits are design settings. The sample execution implements the documented notice-check case; it does not execute arbitrary graph code or turn prompts into real AI agents. Integrations show connection requirements and are explicitly not connected. Environment snapshots do not deploy agents. All workspace data remains in localStorage on the current browser; export it to move devices.
+- Separate Workspace and Graph Studio navigation, matching the recordings' dense light interface; additional readable dark variation.
+- Organizations → workspaces → independent agent graphs, searchable selectors, creation, archive/restore and type filters.
+- Workspace home prompt composer, suggestion chips and file brief import. New graphs are local templates, not AI-generated code.
+- Compact prompt cards, colored vector type icons, Start/End flags, orthogonal obstacle-avoiding labeled connectors and visible handles.
+- Drag with snapping, connect/disconnect, edit connection labels, rename and edit prompts, attachments, input/capture variables, model/purpose/intent labels, position lock, zoom/fit, undo/redo and keyboard selection.
+- Desktop starts at 100% with the inspector closed. Click a node to edit; drag blank canvas to pan; Ctrl/Cmd+wheel zooms around the pointer; Fit shows the whole graph. Mobile initially fits the graph.
+- Graph versions, fixed build snapshots, local environment assignment, build download, agent cards, guided Aura templates, guardrail profiles and budget configuration.
+- Tools and knowledge collections shared within a workspace; packages, environment sample values, integration catalogs, MCP configuration, local registry, custom model/key metadata, users and sample billing.
+- Five-step governance wizard, tool permissions, argument checks, deny/allow/human approval, exact graph/agent bindings, audit filtering, approval/rejection and durable decision state. Pending decisions recheck policy; a rejected decision cannot be approved by replay.
+- Sessions, session memory, routing traces and observability of actual local runs. Token/cost values are unmeasured rather than fabricated; evaluation/outcome fixtures are labeled.
+- Full workspace JSON export/import, keyboard focus, responsive sidebar and browser-local persistence.
 
-## Run or share
+## Reference coverage and limits
 
-Open `index.html` in a modern browser, or serve this folder with `python3 -m http.server 8080`. The three application files are index.html, style.css and app.js; keep them together. `Phinite-Experience.html` in the delivery package combines them into one portable HTML.
+Five agents divided the recordings into approvals, workspace navigation, hierarchy, canvas, and routing/memory. Full timelines were sampled into contact sheets, with detailed original-resolution frames around relevant interactions and readable prompts. The canvas recording also received an all-frame decode/difference scan. This is not a claim that a human or model individually inspected every frame. Exact evidence, timestamps, visible labels, review coverage and uncertainties are in `docs/`.
 
-## Validation — 2026-11-20
+Videos show only some states. Unseen editor forms and local simulation details are our implementations. The dark theme is an enhancement; the supplied footage primarily shows the light theme. The workspace-tour 720p and 1080p files cover the same tutorial, reviewed for different details. Recordings and extracted frames are not redistributed in this repository.
 
-Chromium desktop and 390-pixel mobile viewport: no-login access, navigation through every screen, graph rename and persistence, sample run, approval, session recording, tool output and horizontal-overflow checks passed with no JavaScript page errors. Additional approval resume, rejected/approved outcomes and JSON export checks are covered by the delivery browser test.
+## Run and distribute
 
-Reference documentation was reviewed. YouTube fetching was blocked in the execution environment, so no video transcript or frame-by-frame review is claimed.
+Serve this folder with any static HTTP server, for example `python3 -m http.server 4388`. There is no application build step or package install. Keep all `.html`, `.js` and `.css` files together. The downloadable `Phinite-Experience.html` bundles the same runtime and styles into one file; it works without a network connection. Public documentation links naturally need internet.
 
-## Reference revision — 2026-11-20
+Module order is specified in `index.html`: original studio and blueprint layers, original case application, approvals, routing/memory, hierarchy, workspace screens, reference canvas and final experience integration. CSS follows the corresponding reference layers. `vercel.json` sets static security headers. The application uses browser `localStorage`, `structuredClone`, SVG, native dialogs and pointer events; current Chrome/Edge/Safari/Firefox are recommended. Data storage in `file://` mode varies by browser; export is the portable backup.
 
-Flow Studio was rebuilt against the official public documentation screenshots: `configure-blocks.png`, `add-blocks.png`, `test-and-iterate.png`, `open-rag-tab.png`, `select-inputs.png`, `blocks.png`, and `assistant-overview-1.png` under https://docs.phinite.ai/images/.
+## Validation
 
-The native components now reproduce the documented structure: full workspace canvas, coloured SVG block icons, prompt panels inside agent cards, tool and variable attachment rows, master/child selection treatments, green Start and orange End pills, labelled curved connections, left block palette, bottom zoom/lock/fit/undo controls, and Details/RAG/Tools/Variables inspector tabs. Testing uses a right-hand conversation panel and logs beneath the canvas. Overview now follows the documented assistant summary, environment builds and snapshot arrangement.
+`tests/browser-regression.cjs` covers navigation, graph search, all seven IT nodes and routes, employee/date validation, four specialist branches, approval/rejection with reload, memory, graph edits, immutable builds, local assignment, preserved legal case, custom blueprint limitations, shared tools, all 29 routes, theme, workspace export, iPad/mobile width, and uncaught page errors. Last result: **16 integration test groups passed**. Separately tested canvas interactions, hierarchy switching, policy scope/enforcement and workspace CRUD.
 
-The populated legal case and its labels differ from the Google Maps example in the documentation. Public reference screenshots were visually inspected; this is not a claim of a pixel-perfect comparison against an authenticated production Phinite session. No official application source code was available or copied.
+To run the integration test, install Playwright in your test environment, start a static server, then run:
 
-New interactions: add master/child/tool/end blocks; attach/detach the sample knowledge collection, tool and session variables; node detail mode; position lock; arrange blocks; undo/redo; filter and export logs. Existing graph designs are backed up to a local version before the first design migration. Styling does not change the frontend-only execution scope.
+```sh
+npm install --no-save playwright
+TEST_URL=http://127.0.0.1:4388/ CHROMIUM_PATH=/usr/bin/chromium node tests/browser-regression.cjs
+```
+
+Set `PLAYWRIGHT_PATH` to an existing Playwright package if needed. `CHROMIUM_PATH` must point to an installed Chromium executable; `ARTIFACT_DIR` can redirect screenshots/results. The test uses a new isolated browser profile and only local sample data.

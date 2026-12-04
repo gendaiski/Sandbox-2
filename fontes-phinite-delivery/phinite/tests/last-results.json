@@ -1,0 +1,23 @@
+{
+  "url": "http://127.0.0.1:4388/",
+  "passed": 16,
+  "results": [
+    "Home and separate workspace navigation",
+    "Graph search filters the library",
+    "Seven-node reference graph and unobstructed routing",
+    "Identity, leave date validation, memory and return routing",
+    "Paused action approves in audit and resumes original graph",
+    "Rejected approval survives page reload",
+    "Hardware, account and end-of-session routes",
+    "Node editing and immutable build snapshots with local assignment",
+    "Preserved legal notice case and approval",
+    "Custom blueprint creation with honest execution limits",
+    "Tools shared across workspace graphs",
+    "All 29 routes render content",
+    "Local observability and theme switching",
+    "Portable complete workspace export",
+    "iPad and mobile navigation and width",
+    "No uncaught browser JavaScript errors"
+  ],
+  "errors": []
+}
