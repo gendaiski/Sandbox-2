@@ -1,0 +1,16 @@
+{
+  "results": [
+    "Arrange keeps master and specialist branches in readable columns",
+    "Branch arrangement is undoable and redoable",
+    "Cycles and disconnected nodes remain nonoverlapping and routable",
+    "Workspace tool picker searches and attaches custom definitions",
+    "Detach and Undo preserve tool attachments",
+    "Build freezes tool, knowledge, governance and guardrail definitions",
+    "Later workspace edits do not mutate saved dependencies",
+    "Build download contains complete original dependency snapshot",
+    "Older builds display an honest compatibility message",
+    "Adding the first node to an empty graph gives finite coordinates",
+    "No uncaught JavaScript errors"
+  ],
+  "errors": []
+}

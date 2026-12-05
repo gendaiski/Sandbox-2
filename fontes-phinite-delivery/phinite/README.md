@@ -2,7 +2,7 @@
 
 Public preview: https://phinite-experience.vercel.app/
 
-Updated 4 December 2026 from five user-supplied Phinite tutorial recordings. This is an independent HTML/CSS/JavaScript frontend recreation, not Phinite's proprietary application or backend. No login, API key, external runtime dependency, or account is required. All editable data and test runs stay in this browser; export a backup using the header download button. Workspace settings provide import.
+Updated 5 December 2026 from five user-supplied Phinite tutorial recordings. This is an independent HTML/CSS/JavaScript frontend recreation, not Phinite's proprietary application or backend. No login, API key, external runtime dependency, or account is required. All editable data and test runs stay in this browser; export a backup using the header download button. Workspace settings provide import.
 
 ## Try the cases
 
@@ -51,3 +51,13 @@ TEST_URL=http://127.0.0.1:4388/ CHROMIUM_PATH=/usr/bin/chromium node tests/brows
 ```
 
 Set `PLAYWRIGHT_PATH` to an existing Playwright package if needed. `CHROMIUM_PATH` must point to an installed Chromium executable; `ARTIFACT_DIR` can redirect screenshots/results. The test uses a new isolated browser profile and only local sample data.
+
+## Follow-up: graph consistency and complete build definitions
+
+- Arrange uses directed columns so master agents remain left of their specialist branches. Cycles are grouped safely and disconnected nodes do not overlap; arrangement remains undoable.
+- Node Tools now searches the active workspace catalog. Custom definitions can be attached/detached; missing or archived definitions are labeled. The legacy legal-only picker is replaced.
+- Schema version 2 builds contain frozen tool definitions, collection text, attached governance policies and bindings, guardrail profiles and local budget configuration, in addition to nodes and connections. Use the inspection icon in Agent Builds or download the build JSON to inspect them. Later catalog edits do not change the saved build.
+- Older builds remain readable and clearly identify their lack of dependency definitions. Unresolved attachments remain explicit rather than silently borrowing current data.
+- The first node in an empty graph is placed at finite coordinates. Saved collection file counts now reflect whether text exists.
+
+`tests/continuation-regression.cjs` adds 11 passing groups for branch layout, cycles, disconnected nodes, undo/redo, custom tool attachments, immutable dependency data, downloads, older builds, empty graph behavior and browser errors. The original 16-group suite also passes. Run it with the same environment options as the existing suite. These checks exercise the native frontend, not live provider integrations.
