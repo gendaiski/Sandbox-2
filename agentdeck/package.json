@@ -5,8 +5,15 @@
   "description": "Read-only live status of AI coding agents on an Ulanzi D200H",
   "license": "AGPL-3.0-only",
   "type": "module",
-  "engines": { "node": ">=20.12" },
-  "workspaces": ["shared", "hub", "adapters", "plugin"],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "workspaces": [
+    "shared",
+    "hub",
+    "adapters",
+    "plugin"
+  ],
   "scripts": {
     "dev": "tsx scripts/dev.ts",
     "mock": "tsx scripts/mock.ts",
@@ -23,6 +30,7 @@
     "@types/node": "^20.12.0",
     "@types/pngjs": "^6.0.5",
     "@types/ws": "^8.5.0",
+    "diff": "^9.0.0",
     "esbuild": "^0.25.0",
     "eslint": "^9.0.0",
     "pixelmatch": "^7.1.0",

@@ -3,7 +3,7 @@
  *   plugin/app.js        esbuild ESM bundle of plugin/src/app.ts (ws bundled; @napi-rs/canvas stays external)
  *   libs/                Ulanzi HTML SDK for the Property Inspector (vendored)
  *   resources/           icons (generated) + bundled fonts
- * Also bundles the hub and the hook scripts into dist/ when run with no flags.
+ * Without --plugin-only it also bundles the hub (dist/hub.mjs), the hook script (dist/agentdeck-hook.mjs) and the CLI (dist/agentdeck.mjs).
  */
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -47,4 +47,8 @@ if (!process.argv.includes('--plugin-only')) {
   const common = { bundle: true, platform: 'node' as const, target: 'node20', format: 'esm' as const, logLevel: 'warning' as const, legalComments: 'none' as const, banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" }, external: ['bufferutil', 'utf-8-validate'] };
   await build({ ...common, entryPoints: [join(root, 'hub', 'src', 'main.ts')], outfile: join(root, 'dist', 'hub.mjs') });
   console.log('hub built: dist/hub.mjs');
+  // Hook script: one process per agent event, so keep it dependency-free (no zod) and small for fast startup.
+  await build({ ...common, entryPoints: [join(root, 'adapters', 'hook.ts')], outfile: join(root, 'dist', 'agentdeck-hook.mjs'), minify: false });
+  await build({ ...common, entryPoints: [join(root, 'adapters', 'cli.ts')], outfile: join(root, 'dist', 'agentdeck.mjs') });
+  console.log('adapters built: dist/agentdeck-hook.mjs, dist/agentdeck.mjs');
 }
