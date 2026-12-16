@@ -29,8 +29,8 @@ describe('layout snapshots (exact)', () => {
     expect(l.title.lines.at(-1)?.endsWith('…')).toBe(true);
   });
   it('uses the largest size for short titles and shrinks for long ones', () => {
-    expect(describeSession({ ...(SAMPLE_VIEWS.working as SessionKey), title: 'logi' }).title.size).toBe(21);
-    expect(describeSession({ ...(SAMPLE_VIEWS.working as SessionKey), title: 'Hosted Frame Thumbnail Renderer Refactor' }).title.size).toBeLessThan(21);
+    expect(describeSession({ ...(SAMPLE_VIEWS.working as SessionKey), title: 'fix' }).title.size).toBe(21);
+    expect(describeSession({ ...(SAMPLE_VIEWS.working as SessionKey), title: 'Refactor invoice PDF renderer' }).title.size).toBeLessThan(21);
   });
   it('caps the PR badge at 99 and omits it for zero', () => {
     expect(describeSession({ ...(SAMPLE_VIEWS.done as SessionKey), prCount: 500 }).prBadge).toBe('99');

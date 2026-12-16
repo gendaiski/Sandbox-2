@@ -17,15 +17,15 @@ interface Fake {
 }
 
 const FAKES: Fake[] = [
-  { id: 'mock-1', source: 'claude-code', title: 'Polish inline resume editing UX', project: 'resume-tailor', state: 'needs-you', agoMin: 2, prs: 1 },
-  { id: 'mock-2', source: 'codex', title: 'logi options', project: 'scratch', state: 'working', agoMin: 7, prs: 0 },
-  { id: 'mock-3', source: 'cursor', title: 'Hosted Frame Thumbnail Renderer Refactor', project: 'subhanio-platform', state: 'working', agoMin: 26, prs: 2 },
-  { id: 'mock-4', source: 'claude-code', title: 'Identify high-performing posts', project: 'subhanio-platform', state: 'starting', agoMin: 0, prs: 0 },
-  { id: 'mock-5', source: 'codex', title: 'Open linked pull requests', project: 't3code', state: 'waiting', agoMin: 14, prs: 12 },
-  { id: 'mock-6', source: 'claude-code', title: 'cat feed tracker', project: 'scratch', state: 'failed', agoMin: 41, prs: 0 },
-  { id: 'mock-7', source: 'cursor', title: 'Enable linked environments', project: 'scratch', state: 'done', agoMin: 95, prs: 2 },
-  { id: 'mock-8', source: 'codex', title: 'tv adb', project: 'scratch', state: 'stopped', agoMin: 190, prs: 0 },
-  { id: 'mock-9', source: 'claude-code', title: 'Pre-AI transcript style model migration plan', project: 'content-platform', state: 'idle', agoMin: 300, prs: 0 },
+  { id: 'mock-1', source: 'claude-code', title: 'Add rate limiting to the public API', project: 'api-gateway', state: 'needs-you', agoMin: 2, prs: 1 },
+  { id: 'mock-2', source: 'codex', title: 'Fix flaky login test', project: 'scratch', state: 'working', agoMin: 7, prs: 0 },
+  { id: 'mock-3', source: 'cursor', title: 'Refactor invoice PDF renderer', project: 'billing-service', state: 'working', agoMin: 26, prs: 2 },
+  { id: 'mock-4', source: 'claude-code', title: 'Summarise the weekly error logs', project: 'billing-service', state: 'starting', agoMin: 0, prs: 0 },
+  { id: 'mock-5', source: 'codex', title: 'Migrate dashboard to new charts', project: 'web-dashboard', state: 'waiting', agoMin: 14, prs: 12 },
+  { id: 'mock-6', source: 'claude-code', title: 'Fix timezone bug in scheduler', project: 'scratch', state: 'failed', agoMin: 41, prs: 0 },
+  { id: 'mock-7', source: 'cursor', title: 'Enable the staging environment', project: 'scratch', state: 'done', agoMin: 95, prs: 2 },
+  { id: 'mock-8', source: 'codex', title: 'Check disk usage', project: 'scratch', state: 'stopped', agoMin: 190, prs: 0 },
+  { id: 'mock-9', source: 'claude-code', title: 'Plan the database migration', project: 'data-pipeline', state: 'idle', agoMin: 300, prs: 0 },
   { id: 'mock-10', source: 'claude-code', title: '修复登录页面的响应式布局问题 🚀', project: '网站', state: 'working', agoMin: 3, prs: 1 },
   { id: 'mock-11', source: 'codex', title: 'ThisIsAnExtremelyLongSingleWordTitleWithoutAnySpacesToTestWrapping', project: 'a-very-long-project-name-that-needs-ellipsis', state: 'done', agoMin: 12, prs: 20 },
 ];

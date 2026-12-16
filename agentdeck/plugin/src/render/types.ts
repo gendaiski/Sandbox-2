@@ -34,7 +34,7 @@ export interface BlankKey {
 }
 export type KeyView = SessionKey | BackKey | PrKey | StatusKey | BlankKey;
 
-/** Everything is drawn on a 116-unit square (the same grid as the reference plugin), scaled to the key's pixel size. */
+/** Everything is drawn on a 116-unit square, scaled to the key's pixel size. */
 export const SIDE = 116;
 export const PAD = 10;
 export const KEY_PIXELS = 196;

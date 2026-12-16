@@ -1,8 +1,7 @@
 # AgentDeck
 
 Live, **read-only** status of your AI coding agents (Claude Code, Codex CLI, Cursor) on the LCD keys of an **Ulanzi D200H**
-(Deck Dock, driven by Ulanzi Studio). One key = one agent session, in the spirit of
-[`subhanmahmood/t3code-mx-keypad`](https://github.com/subhanmahmood/t3code-mx-keypad) for Logitech.
+(Deck Dock, driven by Ulanzi Studio). One key = one agent session.
 
 ![keys in the simulator](docs/sim-seeded.png)
 

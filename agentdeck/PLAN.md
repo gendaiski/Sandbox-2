@@ -1,13 +1,12 @@
 # AgentDeck: plan
 
 ## Context
-Build a read-only Ulanzi Studio plugin (D200H) that shows live status of Claude Code, Codex CLI and Cursor sessions on LCD keys, mirroring subhanmahmood/t3code-mx-keypad (Logitech). Step 0 research is finished; this plan is built on it. Answers received: **OS = both (Windows + macOS)**, **license = AGPL-3.0** (plus a NOTICE crediting bundled Apache-2.0 SDK files).
+Build a read-only Ulanzi Studio plugin (D200H) that shows live status of Claude Code, Codex CLI and Cursor sessions on LCD keys. Step 0 research is finished; this plan is built on it. Answers received: **OS = both (Windows + macOS)**, **license = AGPL-3.0** (plus a NOTICE crediting bundled Apache-2.0 SDK files).
 
 Location: the working repo (`Sandbox-2`, branch `claude/sharp-wright-ash78g`) is an unrelated project that already has `docs/`, `scripts/`, `README.md` at its root. Everything goes in a new top-level `agentdeck/` folder (npm workspaces) so nothing existing is touched. `PLAN.md` is copied to `agentdeck/PLAN.md` on execution.
 
-## What research found (details go to agentdeck/docs/REFERENCE.md and SDK_NOTES.md)
+## What research found (details go to agentdeck/docs/SDK_NOTES.md)
 
-**Reference plugin.** One `PluginDynamicCommand` with N parameters ("Thread 1..27"); a monitor polls T3 every 2 s, sorts (needs-you first, then active, failed, done, rest, then newest) and publishes; a 15 fps animation loop redraws only keys whose content hash changed or that are animating, capped by a global frame budget; the plugin draws the whole key itself (`IsWidget`) as PNG via SkiaSharp on a 116-unit grid; press opens the thread, and if it has PRs the same keys switch to a PR screen with "Back" as the top-left key of the page; read-only OAuth scope (`orchestration:read`). It has **no** elapsed time and **no** source icon, so those two are my additions.
 
 **Ulanzi SDK (verified from source, not just README).**
 - Manifest: `UUID` (4 segments), `CodePath` (`.js` = Node v20.12.2 bundled in Studio), `Actions[]` (`UUID` 5+ segments, `States[]` required, `Controllers:["Keypad"]`, `Devices:[]`=all, `PropertyInspectorPath`), `OS`, `Software.MinVersion`.

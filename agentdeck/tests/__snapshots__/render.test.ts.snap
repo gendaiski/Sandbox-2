@@ -28,8 +28,8 @@ exports[`layout snapshots (exact) > done 1`] = `
   "title": {
     "lineHeight": 16,
     "lines": [
-      "Enable linked",
-      "environments",
+      "Enable the",
+      "staging envi…",
     ],
     "size": 14,
   },
@@ -44,12 +44,12 @@ exports[`layout snapshots (exact) > failed 1`] = `
   "prBadge": "",
   "project": "scratch",
   "title": {
-    "lineHeight": 23,
+    "lineHeight": 16,
     "lines": [
-      "cat feed",
-      "tracker",
+      "Fix timezone",
+      "bug in sche…",
     ],
-    "size": 21,
+    "size": 14,
   },
 }
 `;
@@ -96,12 +96,12 @@ exports[`layout snapshots (exact) > idle 1`] = `
   "label": "IDLE",
   "labelTracking": 0.5,
   "prBadge": "",
-  "project": "content-pla…",
+  "project": "data-pipeline",
   "title": {
     "lineHeight": 16,
     "lines": [
-      "Pre-AI",
-      "transcript st…",
+      "Plan the",
+      "database mi…",
     ],
     "size": 14,
   },
@@ -132,12 +132,12 @@ exports[`layout snapshots (exact) > needs-you 1`] = `
   "label": "NEEDS YOU",
   "labelTracking": 0.1,
   "prBadge": "1",
-  "project": "resume-tailor",
+  "project": "api-gateway",
   "title": {
     "lineHeight": 16,
     "lines": [
-      "Polish inline",
-      "resume edit…",
+      "Add rate",
+      "limiting to t…",
     ],
     "size": 14,
   },
@@ -150,12 +150,12 @@ exports[`layout snapshots (exact) > needs-you-pulse 1`] = `
   "label": "NEEDS YOU",
   "labelTracking": 0.1,
   "prBadge": "1",
-  "project": "resume-tailor",
+  "project": "api-gateway",
   "title": {
     "lineHeight": 16,
     "lines": [
-      "Polish inline",
-      "resume edit…",
+      "Add rate",
+      "limiting to t…",
     ],
     "size": 14,
   },
@@ -168,12 +168,12 @@ exports[`layout snapshots (exact) > starting 1`] = `
   "label": "STARTING",
   "labelTracking": 0.5,
   "prBadge": "",
-  "project": "subhanio-pl…",
+  "project": "billing-servi…",
   "title": {
     "lineHeight": 16,
     "lines": [
-      "Identify high-",
-      "performing…",
+      "Summarise",
+      "the weekly…",
     ],
     "size": 14,
   },
@@ -188,11 +188,12 @@ exports[`layout snapshots (exact) > stopped 1`] = `
   "prBadge": "",
   "project": "scratch",
   "title": {
-    "lineHeight": 23,
+    "lineHeight": 19.5,
     "lines": [
-      "tv adb",
+      "Check disk",
+      "usage",
     ],
-    "size": 21,
+    "size": 17,
   },
 }
 `;
@@ -203,12 +204,12 @@ exports[`layout snapshots (exact) > waiting 1`] = `
   "label": "WAITING",
   "labelTracking": 0.5,
   "prBadge": "12",
-  "project": "t3code",
+  "project": "web-dashb…",
   "title": {
     "lineHeight": 16,
     "lines": [
-      "Open linked",
-      "pull requests",
+      "Migrate",
+      "dashboard t…",
     ],
     "size": 14,
   },
@@ -225,8 +226,8 @@ exports[`layout snapshots (exact) > working 1`] = `
   "title": {
     "lineHeight": 23,
     "lines": [
-      "logi",
-      "options",
+      "Fix flaky",
+      "login test",
     ],
     "size": 21,
   },
@@ -239,12 +240,12 @@ exports[`layout snapshots (exact) > working-long 1`] = `
   "label": "WORKING",
   "labelTracking": 0.4,
   "prBadge": "2",
-  "project": "subhanio-pl…",
+  "project": "billing-servi…",
   "title": {
     "lineHeight": 16,
     "lines": [
-      "Hosted Frame",
-      "Thumbnail…",
+      "Refactor",
+      "invoice PDF…",
     ],
     "size": 14,
   },

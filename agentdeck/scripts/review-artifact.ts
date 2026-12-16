@@ -24,13 +24,13 @@ mkdirSync(join(out, 'gold'), { recursive: true });
 // ---- demo sessions (same flavour as `npm run mock`) -------------------------------------------------------------
 const pr = (repo: string, ns: number[]) => ns.map((n) => `https://github.com/acme/${repo}/pull/${n}`);
 const SESSIONS = [
-  { id: 'cc-resume', source: 'claude-code', title: 'Polish inline resume editing UX', project: 'resume-tailor', prs: pr('resume-tailor', [214]), start: 'needs-you' },
-  { id: 'cu-frames', source: 'cursor', title: 'Hosted Frame Thumbnail Renderer Refactor', project: 'subhanio-platform', prs: pr('platform', [88, 91]), start: 'working' },
-  { id: 'cx-logi', source: 'codex', title: 'logi options', project: 'scratch', prs: [], start: 'working' },
-  { id: 'cx-prs', source: 'codex', title: 'Open linked pull requests', project: 't3code', prs: pr('t3code', [31, 32, 35]), start: 'waiting' },
-  { id: 'cc-posts', source: 'claude-code', title: 'Identify high-performing posts', project: 'subhanio-platform', prs: [], start: 'starting' },
-  { id: 'cc-cat', source: 'claude-code', title: 'cat feed tracker', project: 'scratch', prs: [], start: 'failed' },
-  { id: 'cu-env', source: 'cursor', title: 'Enable linked environments', project: 'scratch', prs: pr('scratch', [7, 9]), start: 'done' },
+  { id: 'cc-resume', source: 'claude-code', title: 'Add rate limiting to the public API', project: 'api-gateway', prs: pr('api-gateway', [214]), start: 'needs-you' },
+  { id: 'cu-frames', source: 'cursor', title: 'Refactor invoice PDF renderer', project: 'billing-service', prs: pr('platform', [88, 91]), start: 'working' },
+  { id: 'cx-logi', source: 'codex', title: 'Fix flaky login test', project: 'scratch', prs: [], start: 'working' },
+  { id: 'cx-prs', source: 'codex', title: 'Migrate dashboard to new charts', project: 'web-dashboard', prs: pr('web-dashboard', [31, 32, 35]), start: 'waiting' },
+  { id: 'cc-posts', source: 'claude-code', title: 'Summarise the weekly error logs', project: 'billing-service', prs: [], start: 'starting' },
+  { id: 'cc-cat', source: 'claude-code', title: 'Fix timezone bug in scheduler', project: 'scratch', prs: [], start: 'failed' },
+  { id: 'cu-env', source: 'cursor', title: 'Enable the staging environment', project: 'scratch', prs: pr('scratch', [7, 9]), start: 'done' },
   { id: 'cc-cjk', source: 'claude-code', title: '修复登录页面的响应式布局问题', project: '网站', prs: [], start: 'working' },
 ] as const;
 const ELAPSED: Record<AgentState, string> = { 'needs-you': '2m', working: '7m', starting: '4s', waiting: '14m', done: '1h', failed: '41m', stopped: '3h', idle: '2d' };

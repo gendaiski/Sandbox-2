@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgentDeck review console</title>
-<meta name="claude:search" content="Interactive review console for AgentDeck, a read-only Ulanzi D200H plugin that shows live Claude Code, Codex and Cursor session status on LCD keys. Emulated key grid using the real renderer's images, hook-to-state event flow from the real mappers, system and verification matrix, and a review checklist with copyable notes.">
+<meta name="claude:search" content="Interactive review console for AgentDeck, a read-only status deck for AI coding agents on an Ulanzi D200H. Device-faithful key grid with real rendered key faces, a key inspector showing which agent called each key, hook-to-state event flow, system and verification matrix, and a review checklist with copyable notes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Layout: sticky header with tabs, then one section at a time. Deck = device emulation beside a control panel; stacks below ~860px. */
+/* Layout: slim top bar with tabs; Deck = device (left, large) + key inspector, hook events and settings (right). Stacks below 980px. */
 :root {
-  --bg: #e9edf2;
-  --panel: #ffffff;
-  --ink: #141a23;
-  --muted: #566173;
-  --line: #cfd6e0;
-  --focus: #1d4ed8;
-  --device: #0e1116;
-  --device-edge: #272d38;
+  --bg: #edeff3;
+  --surface: #ffffff;
+  --surface-2: #f5f6f9;
+  --ink: #0f131b;
+  --muted: #576074;
+  --line: #d8dce5;
+  --focus: #2457e6;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px -12px rgba(16,24,40,.14);
   --need: #7a3b00;  --need-bg: #fde6c2;
   --work: #0b3d91;  --work-bg: #dbe8ff;
   --start: #0b5563; --start-bg: #d3eef2;
@@ -26,75 +26,71 @@
   --done: #11602f;  --done-bg: #d5f1de;
   --fail: #8a1620;  --fail-bg: #fbdadd;
   --stop: #3d4655;  --stop-bg: #e2e6ec;
-  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --head: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d1117; --panel: #161c25; --ink: #e8ecf2; --muted: #9aa6b8; --line: #2b3441; --focus: #7aa2ff;
-    --device: #05070a; --device-edge: #303846;
-    --need: #ffc275; --need-bg: #4a2d07;
-    --work: #a9c8ff; --work-bg: #11284f;
-    --start: #9fdce8; --start-bg: #0d3640;
-    --wait: #c8c0f5; --wait-bg: #2b2556;
-    --done: #9be5b4; --done-bg: #0f3a20;
-    --fail: #ffb3ba; --fail-bg: #4d1118;
-    --stop: #c1cad8; --stop-bg: #29313d;
+    --bg: #0b0e14; --surface: #141923; --surface-2: #1a202c; --ink: #e9edf5; --muted: #9aa5ba; --line: #28313f; --focus: #7ea2ff;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 28px -14px rgba(0,0,0,.7);
+    --need: #ffc275; --need-bg: #4a2d07; --work: #a9c8ff; --work-bg: #11284f; --start: #9fdce8; --start-bg: #0d3640;
+    --wait: #c8c0f5; --wait-bg: #2b2556; --done: #9be5b4; --done-bg: #0f3a20; --fail: #ffb3ba; --fail-bg: #4d1118; --stop: #c1cad8; --stop-bg: #29313d;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d1117; --panel: #161c25; --ink: #e8ecf2; --muted: #9aa6b8; --line: #2b3441; --focus: #7aa2ff;
-  --device: #05070a; --device-edge: #303846;
-  --need: #ffc275; --need-bg: #4a2d07;
-  --work: #a9c8ff; --work-bg: #11284f;
-  --start: #9fdce8; --start-bg: #0d3640;
-  --wait: #c8c0f5; --wait-bg: #2b2556;
-  --done: #9be5b4; --done-bg: #0f3a20;
-  --fail: #ffb3ba; --fail-bg: #4d1118;
-  --stop: #c1cad8; --stop-bg: #29313d;
+  --bg: #0b0e14; --surface: #141923; --surface-2: #1a202c; --ink: #e9edf5; --muted: #9aa5ba; --line: #28313f; --focus: #7ea2ff;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 28px -14px rgba(0,0,0,.7);
+  --need: #ffc275; --need-bg: #4a2d07; --work: #a9c8ff; --work-bg: #11284f; --start: #9fdce8; --start-bg: #0d3640;
+  --wait: #c8c0f5; --wait-bg: #2b2556; --done: #9be5b4; --done-bg: #0f3a20; --fail: #ffb3ba; --fail-bg: #4d1118; --stop: #c1cad8; --stop-bg: #29313d;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 76px; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); }
-h1, h2, h3 { line-height: 1.2; margin: 0; }
-h2 { font-size: 20px; }
-h3 { font-size: 15px; letter-spacing: .01em; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; line-height: 1.15; }
+h1, h2 { font-family: var(--head); letter-spacing: -.01em; }
+h2 { font-size: 26px; font-weight: 700; }
+h3 { font-size: 14px; font-weight: 600; letter-spacing: .005em; }
 p { margin: 0; }
 code, pre, .mono { font-family: var(--mono); font-size: 12.5px; }
-a { color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 button, select, input, textarea { font: inherit; color: inherit; }
 
-header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
-.top-in { max-width: 1180px; margin: 0 auto; padding: 12px 20px 0; display: flex; flex-direction: column; gap: 10px; }
-.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1240px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.mark { width: 30px; height: 30px; border-radius: 8px; background: #0a0c10; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5px; padding: 5px; }
+.mark i { border-radius: 2px; background: #3a4150; }
+.mark i:nth-child(1) { background: #ff9a1f; } .mark i:nth-child(2) { background: #4d8eff; } .mark i:nth-child(5) { background: #30d17c; } .mark i:nth-child(7) { background: #ff5c5c; }
 .brand h1 { font-size: 18px; font-weight: 700; }
-.brand span { color: var(--muted); font-size: 13px; }
-nav.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-nav.tabs a { padding: 8px 14px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
-nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.brand small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+nav.tabs { display: flex; gap: 2px; margin-left: auto; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs a { padding: 7px 14px; border-radius: 9px; text-decoration: none; font-weight: 500; font-size: 14px; color: var(--muted); white-space: nowrap; }
 nav.tabs a:hover { color: var(--ink); }
+nav.tabs a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-weight: 600; }
 
-main { max-width: 1180px; margin: 0 auto; padding: 20px; }
-section.view { display: none; flex-direction: column; gap: 20px; }
+main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; }
+section.view { display: none; flex-direction: column; gap: 24px; }
 section.view.on { display: flex; }
-.lead { color: var(--muted); max-width: 70ch; }
-.banner { border: 1px solid var(--line); border-left: 4px solid var(--need); background: var(--panel); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.head { display: flex; flex-direction: column; gap: 6px; }
+.lead { color: var(--muted); max-width: 72ch; }
+.eyebrow { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
 
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 14px; text-align: left; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 13px; cursor: pointer; font-weight: 500; font-size: 14px; text-align: left; transition: border-color .12s, background .12s; }
 .btn:hover { border-color: var(--ink); }
-.btn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.solid, .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .hint { color: var(--muted); font-size: 13px; }
+.notice { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 11px 14px; font-size: 13.5px; color: var(--muted); }
+.notice b { color: var(--ink); font-weight: 600; white-space: nowrap; }
 
 /* chips */
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .s-needs-you { color: var(--need); background: var(--need-bg); }
 .s-working { color: var(--work); background: var(--work-bg); }
@@ -106,130 +102,188 @@ section.view.on { display: flex; }
 .t-doc { color: var(--done); background: var(--done-bg); }
 .t-src { color: var(--need); background: var(--need-bg); }
 .t-unv { color: var(--fail); background: var(--fail-bg); }
+.caller { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px 3px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.caller svg, .gl { width: 16px; height: 16px; flex: none; }
 
-/* DECK */
-.deck-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
-.device { background: var(--device); border: 2px solid var(--device-edge); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-.device-top { display: flex; justify-content: space-between; align-items: center; color: #8d98aa; font-size: 12px; font-family: var(--mono); }
+/* ============ DEVICE ============ */
+.deck-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.device { border-radius: 30px; padding: 20px; background: linear-gradient(155deg, #454c59 0%, #262b35 32%, #181c24 70%, #20252e 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.4), 0 0 0 1px #0a0c10, 0 40px 70px -30px rgba(10,14,24,.6); display: flex; flex-direction: column; gap: 12px; }
+.face { background: #07090d; border-radius: 20px; padding: 14px; box-shadow: inset 0 2px 8px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 12px; }
+.face-top { display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); color: #7a8395; letter-spacing: .08em; text-transform: uppercase; padding: 0 2px; }
 .keys { display: grid; gap: 10px; }
 .keys.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.keys.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 420px; margin: 0 auto; width: 100%; }
-.key { position: relative; padding: 0; border: 2px solid #1a1f27; border-radius: 10px; background: #000; cursor: pointer; aspect-ratio: 1; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.key img { display: block; width: 100%; height: 100%; pointer-events: none; image-rendering: auto; }
-.key:hover { border-color: #5b6679; }
+.keys.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 430px; margin: 0 auto; width: 100%; }
+.slot { position: relative; aspect-ratio: 1; border-radius: 14px; padding: 4px; background: #020304; box-shadow: inset 0 3px 6px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.09); }
+.slot > .num { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); font: 500 9.5px/1 var(--mono); color: #596175; pointer-events: none; }
+.slot.is-first > .num { color: #fff; }
+.key { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 10px; background: #000; cursor: pointer; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .08s ease; }
+.key img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.key::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 38%); border-radius: inherit; }
+.key:hover { filter: brightness(1.08); }
+.key:active, .key.pressed { transform: scale(.965); }
+.key.sel { box-shadow: 0 0 0 2px #fff; }
 .key:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.key.first { box-shadow: 0 0 0 3px var(--device), 0 0 0 5px #fff; }
-.key.holding::after { content: ""; position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: #fff; transform-origin: left; animation: fill var(--hold, 500ms) linear forwards; z-index: 3; }
-.key.pressed { border-color: #fff; }
+.slot.is-first { box-shadow: inset 0 3px 6px rgba(0,0,0,.95), 0 0 0 2px #fff, 0 0 18px 2px rgba(255,170,60,.5); }
+.key.holding::after { content: ""; position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: #fff; transform-origin: left; animation: fill var(--hold, 500ms) linear forwards; z-index: 3; }
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.infowin { grid-column: span var(--span, 2); border: 2px solid #1a1f27; border-radius: 10px; background: #12161d; color: #c9d1de; padding: 8px 10px; font-family: var(--mono); font-size: 11px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 0; }
-.infowin b { color: #fff; font-size: 12px; }
-.device-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #8d98aa; font-size: 12px; min-height: 20px; }
-.toast { color: #fff; font-weight: 600; }
-.crumb { color: #8d98aa; }
-.side { display: flex; flex-direction: column; gap: 16px; }
-.field { display: flex; flex-direction: column; gap: 4px; }
-.field label, .field .lab { font-weight: 600; font-size: 13px; }
-.field select, .field input[type="number"] { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 7px 9px; }
-.check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.infowin { grid-column: span var(--span, 2); border-radius: 14px; padding: 4px; background: #020304; box-shadow: inset 0 3px 6px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.09); min-width: 0; }
+.infowin > div { height: 100%; border-radius: 10px; background: linear-gradient(180deg, #101a22, #0a1218); border: 1px solid #16232d; padding: 8px 11px; display: flex; flex-direction: column; justify-content: center; gap: 5px; color: #b9c6d4; font: 500 11px/1.25 var(--mono); }
+.infowin b { color: #fff; font-size: 12.5px; font-weight: 500; }
+.iw-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.iw-row span { display: inline-flex; align-items: center; gap: 5px; }
+.iw-row span::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--c); }
+.face-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-height: 18px; font-size: 12.5px; }
+.toast { color: #e8edf5; font-weight: 500; }
+.crumb { color: #7a8395; font-family: var(--mono); font-size: 11.5px; }
+.chin { display: flex; justify-content: space-between; align-items: center; padding: 0 6px; font: 500 11px/1 var(--mono); color: #7f8899; letter-spacing: .14em; text-transform: uppercase; }
+.chin i { width: 6px; height: 6px; border-radius: 50%; background: #30d17c; box-shadow: 0 0 8px #30d17c; display: inline-block; margin-right: 8px; }
+.chin.off i { background: #ff5c5c; box-shadow: 0 0 8px #ff5c5c; }
+
+.side { display: flex; flex-direction: column; gap: 20px; }
+.insp { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; }
+.insp img { width: 112px; height: 112px; border-radius: 12px; background: #000; display: block; }
+.insp dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font-size: 13px; }
+.insp dt { color: var(--muted); }
+.insp dd { margin: 0; min-width: 0; word-break: break-word; }
+.insp .ttl { grid-column: 1 / -1; font-family: var(--head); font-size: 17px; font-weight: 700; line-height: 1.2; }
+.acts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12.5px; }
+.acts div { border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.acts b { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label, legend { font-weight: 600; font-size: 13px; padding: 0; }
+.field select, .field input[type="number"] { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 8px 10px; }
+.check { display: flex; align-items: center; gap: 9px; font-size: 14px; }
 .check input { width: 18px; height: 18px; accent-color: var(--ink); }
 fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-legend { font-weight: 600; font-size: 13px; padding: 0; margin-bottom: 6px; }
 .scen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .scen .btn { display: flex; flex-direction: column; gap: 2px; }
 .scen .btn small { font-weight: 400; color: var(--muted); font-size: 12px; }
-.scen .btn:hover small { color: var(--muted); }
-.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 7.5em; }
+.scen .btn[aria-pressed="true"] small { color: inherit; opacity: .75; }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 8em; }
 .log li:first-child { color: var(--ink); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* DESIGNS */
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile, 130px), 1fr)); gap: 14px; }
-.tile { display: flex; flex-direction: column; gap: 6px; margin: 0; }
-.tile img { width: 100%; aspect-ratio: 1; display: block; border-radius: 10px; background: #000; border: 1px solid var(--line); }
-.tile figcaption { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
-.tile figcaption b { color: var(--ink); font-size: 13px; }
+/* ============ KEY FACES ============ */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile, 130px), 1fr)); gap: 16px; }
+.tile { display: flex; flex-direction: column; gap: 7px; margin: 0; }
+.tile img { width: 100%; aspect-ratio: 1; display: block; border-radius: 14px; background: #000; box-shadow: 0 0 0 4px #020304, 0 0 0 5px #272d38; margin: 4px; width: calc(100% - 8px); }
+.tile figcaption { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 1px; padding-left: 4px; }
+.tile figcaption b { color: var(--ink); font-size: 13px; font-weight: 600; }
+.anat { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 28px; align-items: center; }
+.anat .big { position: relative; width: 100%; max-width: 360px; border-radius: 22px; padding: 8px; background: #020304; box-shadow: 0 0 0 1px #272d38, 0 24px 40px -24px rgba(0,0,0,.6); }
+.anat .big img { display: block; width: 100%; border-radius: 15px; }
+.dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; color: #000; font: 600 12px/22px var(--mono); text-align: center; box-shadow: 0 0 0 2px rgba(0,0,0,.55); }
+.anat ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; counter-reset: n; }
+.anat li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 14px; }
+.anat li::before { counter-increment: n; content: counter(n); width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--bg); font: 600 12px/22px var(--mono); text-align: center; }
+.anat li b { display: block; font-weight: 600; }
+.anat li span { color: var(--muted); font-size: 13px; }
 
-/* EVENTS */
-.ev-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+/* ============ CALLERS / EVENTS ============ */
+.callers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cc { display: flex; flex-direction: column; gap: 10px; }
+.cc header { display: flex; align-items: center; gap: 10px; }
+.cc .gbox { width: 38px; height: 38px; border-radius: 10px; background: #0a0c10; display: grid; place-items: center; color: #e9edf5; }
+.cc .gbox svg { width: 22px; height: 22px; }
+.cc h3 { font-size: 16px; font-family: var(--head); }
+.cc dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font-size: 13px; }
+.cc dt { color: var(--muted); } .cc dd { margin: 0; min-width: 0; word-break: break-word; }
+.ev-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
 .evlist { display: flex; flex-direction: column; gap: 6px; }
-.evrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 9px 11px; cursor: pointer; text-align: left; }
+.evrow { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 12px; cursor: pointer; text-align: left; }
+.evrow:hover { border-color: var(--muted); }
 .evrow[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .evrow .ev-n { font-weight: 600; font-size: 14px; word-break: break-word; }
-.evrow .ev-a { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
-pre { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; max-height: 280px; white-space: pre-wrap; word-break: break-word; }
-.detail { position: sticky; top: 112px; }
+.evrow .ev-a { grid-column: 1 / -1; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+pre { margin: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-x: auto; max-height: 280px; white-space: pre-wrap; word-break: break-word; }
+.detail { position: sticky; top: 84px; }
 .sample { display: flex; flex-direction: column; gap: 6px; }
-.silent { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.silent { font-size: 13px; color: var(--muted); }
 
-/* SYSTEM */
-.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
-.node { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; position: relative; }
-.node h3::before { counter-increment: step; content: counter(step) ". "; color: var(--muted); }
+/* ============ SYSTEM ============ */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; counter-reset: step; }
+.node { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; position: relative; box-shadow: var(--shadow); }
+.node h3::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: var(--ink); color: var(--bg); font: 600 11px/1 var(--mono); }
+.node p { font-size: 13.5px; }
 .node .mono { color: var(--muted); font-size: 12px; }
-.node:not(:last-child)::after { content: "\2192"; position: absolute; right: -12px; top: 50%; transform: translateY(-50%); background: var(--bg); width: 12px; text-align: center; color: var(--muted); font-weight: 700; z-index: 1; }
+.node:not(:last-child)::after { content: "\2192"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); width: 14px; text-align: center; color: var(--muted); font-weight: 700; z-index: 1; }
 .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
 ul.plain li { padding-left: 18px; position: relative; font-size: 14px; }
-ul.plain li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--done)); }
+ul.plain li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--done)); }
 ul.plain.no li { --c: var(--fail); }
-ul.plain.partial li { --c: var(--need); }
 ul.plain li small { display: block; color: var(--muted); font-size: 12.5px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-td.num { font-variant-numeric: tabular-nums; text-align: right; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .checks { columns: 2; column-gap: 24px; }
 .checks li { break-inside: avoid; }
 
-/* REVIEW */
+/* ============ REVIEW ============ */
 .group { display: flex; flex-direction: column; gap: 10px; }
-.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px; }
 .item .q { font-weight: 600; }
 .item .exp { color: var(--muted); font-size: 13px; }
-.item .note { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 7px 9px; width: 100%; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; align-self: start; }
+.item .note { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 8px 10px; width: 100%; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; align-self: start; position: relative; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label { padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; border-right: 1px solid var(--line); }
+.seg label { padding: 6px 13px; font-size: 13px; font-weight: 600; cursor: pointer; border-right: 1px solid var(--line); }
 .seg label:last-of-type { border-right: 0; }
 .seg input:checked + label.ok { background: var(--done-bg); color: var(--done); }
 .seg input:checked + label.bad { background: var(--fail-bg); color: var(--fail); }
 .seg input:checked + label.skip { background: var(--stop-bg); color: var(--stop); }
 .seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: -3px; }
-#notes-out { width: 100%; min-height: 160px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 10px; font-family: var(--mono); font-size: 12.5px; resize: vertical; }
+#notes-out { width: 100%; min-height: 160px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 10px; font-family: var(--mono); font-size: 12.5px; resize: vertical; }
 .sum { display: flex; gap: 8px; flex-wrap: wrap; }
 
-@media (max-width: 960px) {
-  .deck-layout, .ev-layout, .grid2, .cols3 { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 980px) {
+  .deck-layout, .ev-layout, .grid2, .cols3, .callers, .anat { grid-template-columns: minmax(0, 1fr); }
   .flow { grid-template-columns: minmax(0, 1fr); }
-  .node:not(:last-child)::after { content: "\2193"; right: auto; left: 50%; top: auto; bottom: -13px; transform: translateX(-50%); width: auto; }
+  .node:not(:last-child)::after { content: "\2193"; right: auto; left: 50%; top: auto; bottom: -15px; transform: translateX(-50%); }
   .detail { position: static; }
   .checks { columns: 1; }
+  nav.tabs { margin-left: 0; width: 100%; }
 }
 @media (max-width: 520px) {
-  main { padding: 16px; }
-  .top-in { padding: 10px 16px 0; }
-  .device { padding: 10px; border-radius: 16px; }
-  .keys { gap: 6px; }
-  .scen { grid-template-columns: minmax(0, 1fr); }
+  main { padding: 18px 14px 40px; }
+  .top-in { padding: 10px 14px; gap: 10px; }
+  h2 { font-size: 22px; }
+  .device { padding: 12px; border-radius: 22px; }
+  .face { padding: 10px; border-radius: 14px; }
+  .keys { gap: 7px; }
+  .slot { padding: 2px; border-radius: 9px; }
+  .key { border-radius: 7px; }
+  .scen, .acts { grid-template-columns: minmax(0, 1fr); }
   .item { grid-template-columns: minmax(0, 1fr); }
+  .insp { grid-template-columns: 84px minmax(0, 1fr); }
+  .insp img { width: 84px; height: 84px; }
+  .infowin > div { padding: 4px 6px; font-size: 9.5px; gap: 2px; }
+  .infowin b { font-size: 10.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .key { transition: none; }
   .key.holding::after { animation: none; transform: none; }
   * { scroll-behavior: auto !important; }
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-claude-code" viewBox="-5 -5 10 10"><g stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M0-4.4V4.4M-4.4 0H4.4M-3.1-3.1L3.1 3.1M3.1-3.1L-3.1 3.1"/></g></symbol>
+  <symbol id="g-codex" viewBox="-5 -5 10 10"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-4.2-3L-.6 0L-4.2 3M.8 3.4H4.4"/></g></symbol>
+  <symbol id="g-cursor" viewBox="-5 -5 10 10"><path fill="currentColor" d="M-3.6-4.2L4 .4L.6 1.4L-.8 4.6Z"/></symbol>
+</svg>
+
 <header class="top">
   <div class="top-in">
-    <div class="brand"><h1>AgentDeck review console</h1><span>Ulanzi D200H status keys for Claude Code, Codex and Cursor. Read-only.</span></div>
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><h1>AgentDeck<small>Review console</small></h1></div>
     <nav class="tabs" aria-label="Sections">
       <a href="#deck" data-tab="deck">Deck</a>
-      <a href="#designs" data-tab="designs">Key designs</a>
-      <a href="#events" data-tab="events">Event flow</a>
+      <a href="#faces" data-tab="faces">Key faces</a>
+      <a href="#events" data-tab="events">Callers and events</a>
       <a href="#system" data-tab="system">System</a>
-      <a href="#review" data-tab="review">Review checklist</a>
+      <a href="#review" data-tab="review">Review</a>
     </nav>
   </div>
 </header>
@@ -237,67 +291,88 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; }
 <main>
 <!-- ===================== DECK ===================== -->
 <section class="view" id="view-deck" aria-labelledby="h-deck">
-  <div>
-    <h2 id="h-deck">Deck: try the front end and the interaction model</h2>
-    <p class="lead">Every key image below is a PNG produced by the plugin's real renderer, not a mock-up. Sorting, short press, long press, the PR view and the hub-offline state follow the plugin's rules. Sessions are demo data.</p>
+  <div class="head">
+    <span class="eyebrow">Interactive emulation</span>
+    <h2 id="h-deck">The deck, as you will use it</h2>
+    <p class="lead">Press a key, hold it, fire a hook event. Every key image is produced by the plugin's own renderer. Hover or focus a key to see which agent called it and what each press does.</p>
   </div>
-  <div class="banner"><b>What this is not</b><span>This page never ran on a real D200H or in Ulanzi Studio. The key count and the info window position are assumptions: pick the count in the panel. Elapsed times are frozen in this demo.</span></div>
+  <div class="notice"><b>Not the hardware.</b><span>This page never ran on a real D200H or in Ulanzi Studio. The key layout below is 13 keys plus an info window, from the maker's product pages. Check it against your unit and tell me what differs. Elapsed times are frozen in this demo.</span></div>
 
   <div class="deck-layout">
-    <div class="device" aria-label="Emulated Ulanzi D200H">
-      <div class="device-top"><span>D200H (emulated)</span><span id="count-need">0 need you</span></div>
-      <div id="keys" class="keys c5"></div>
-      <div class="device-foot"><span id="toast" class="toast" role="status" aria-live="polite">Press a key. Hold it to open its pull requests.</span><span id="crumb" class="crumb"></span></div>
+    <div class="device" aria-label="Emulated D200H">
+      <div class="face">
+        <div class="face-top"><span>D200H · emulated</span><span id="count-need">0 need you</span></div>
+        <div id="keys" class="keys c5"></div>
+        <div class="face-foot"><span id="toast" class="toast" role="status" aria-live="polite">Press a key. Hold it to open its pull requests.</span><span id="crumb" class="crumb"></span></div>
+      </div>
+      <div class="chin" id="chin"><span><i></i>Hub online</span><span>AgentDeck</span></div>
     </div>
 
     <div class="side">
+      <div class="card" aria-live="polite">
+        <h3>Key inspector</h3>
+        <div class="insp" id="insp"></div>
+      </div>
+
       <div class="card">
-        <h3>Try a hook event</h3>
-        <p class="hint">Each button is what an agent hook would send to the hub. Watch key 1 and the sort order.</p>
+        <h3>Fire a hook event</h3>
+        <p class="hint">What an agent's hook would send to the hub. Watch key 1 and the sort order.</p>
         <div class="scen" id="scen"></div>
-      </div>
-
-      <div class="card">
-        <h3>Property Inspector (replica)</h3>
-        <div class="field"><label for="opt-keys">Keys on the device</label>
-          <select id="opt-keys">
-            <option value="9">9, like the simulator</option>
-            <option value="13" selected>13, per Ulanzi's product pages</option>
-            <option value="14">14, per one review</option>
-            <option value="15">15, as you said</option>
-          </select></div>
-        <fieldset><legend>Show sources</legend>
-          <div class="check"><input type="checkbox" id="f-claude-code" checked><label for="f-claude-code">Claude Code</label></div>
-          <div class="check"><input type="checkbox" id="f-codex" checked><label for="f-codex">Codex CLI</label></div>
-          <div class="check"><input type="checkbox" id="f-cursor" checked><label for="f-cursor">Cursor</label></div>
-        </fieldset>
-        <div class="field"><label for="opt-long">Long press after (ms)</label><input type="number" id="opt-long" min="150" max="2000" step="50" value="500"></div>
-        <div class="check"><input type="checkbox" id="opt-short-pr"><label for="opt-short-pr">Short press opens the PR view when the session has PRs</label></div>
-        <div class="check"><input type="checkbox" id="opt-pulse" checked><label for="opt-pulse">Pulse keys that need you</label></div>
-        <p class="hint" id="pulse-note"></p>
-      </div>
-
-      <div class="card">
-        <h3>What the plugin would do</h3>
-        <ul class="log" id="log" aria-label="Activity log"></ul>
       </div>
     </div>
   </div>
 
-  <div class="card">
-    <h3>State legend</h3>
-    <div class="legend">
-      <span class="chip s-needs-you">Needs you</span><span class="chip s-failed">Failed</span><span class="chip s-working">Working</span><span class="chip s-starting">Starting</span><span class="chip s-waiting">Waiting</span><span class="chip s-done">Done</span><span class="chip s-stopped">Stopped / idle</span>
+  <div class="grid2">
+    <div class="card">
+      <h3>Property Inspector (replica)</h3>
+      <div class="field"><label for="opt-keys">Device layout</label>
+        <select id="opt-keys">
+          <option value="13" selected>13 keys + info window</option>
+          <option value="15">15 keys</option>
+          <option value="9">3 by 3, like the simulator</option>
+        </select></div>
+      <fieldset><legend>Show callers</legend>
+        <div class="check"><input type="checkbox" id="f-claude-code" checked><label for="f-claude-code">Claude Code</label></div>
+        <div class="check"><input type="checkbox" id="f-codex" checked><label for="f-codex">Codex CLI</label></div>
+        <div class="check"><input type="checkbox" id="f-cursor" checked><label for="f-cursor">Cursor</label></div>
+      </fieldset>
+      <div class="field"><label for="opt-long">Long press after (ms)</label><input type="number" id="opt-long" min="150" max="2000" step="50" value="500"></div>
+      <div class="check"><input type="checkbox" id="opt-short-pr"><label for="opt-short-pr">Short press opens the PR view when the session has PRs</label></div>
+      <div class="check"><input type="checkbox" id="opt-pulse" checked><label for="opt-pulse">Pulse keys that need you</label></div>
+      <p class="hint" id="pulse-note"></p>
     </div>
-    <p class="hint">Sort order: needs you, failed, working, starting, waiting, done, stopped or idle; within a group the most recent first. Key 1 is always the session that needs you most.</p>
+    <div class="card">
+      <h3>What the plugin would do</h3>
+      <ul class="log" id="log" aria-label="Activity log"></ul>
+      <h3>States</h3>
+      <div class="legend">
+        <span class="chip s-needs-you">Needs you</span><span class="chip s-failed">Failed</span><span class="chip s-working">Working</span><span class="chip s-starting">Starting</span><span class="chip s-waiting">Waiting</span><span class="chip s-done">Done</span><span class="chip s-stopped">Stopped / idle</span>
+      </div>
+      <p class="hint">Sorted in that order, most recent first within a state. Key 1 is always the session that needs you most.</p>
+    </div>
   </div>
 </section>
 
-<!-- ===================== DESIGNS ===================== -->
-<section class="view" id="view-designs" aria-labelledby="h-designs">
-  <div>
-    <h2 id="h-designs">Key designs: legibility at real size</h2>
-    <p class="lead">The images are 196 by 196 pixels, the size sent to the device. Use the size slider to judge them at smaller sizes. Question to ask: can each state be told apart without relying on colour, and can the title be read?</p>
+<!-- ===================== FACES ===================== -->
+<section class="view" id="view-faces" aria-labelledby="h-faces">
+  <div class="head">
+    <span class="eyebrow">Key design</span>
+    <h2 id="h-faces">What is on a key, and can you read it</h2>
+    <p class="lead">Images are 196 by 196 pixels, the size sent to the device. Use the size slider to judge them smaller. Can each state be told apart without colour, and can you tell which agent called it?</p>
+  </div>
+  <div class="card">
+    <h3>Anatomy of a key</h3>
+    <div class="anat">
+      <div class="big" id="anat-img"></div>
+      <ol>
+        <li><div><b>State and glyph</b><span>Label and shape change per state, so colour is never the only cue.</span></div></li>
+        <li><div><b>Time in this state</b><span>2m, 14m, 3h. Frozen here, live on the device.</span></div></li>
+        <li><div><b>Session title</b><span>Two lines, shrinks to fit, never overlaps the rest.</span></div></li>
+        <li><div><b>Project</b><span>The folder or repository the agent is working in.</span></div></li>
+        <li><div><b>Caller</b><span>Which agent reported this: Claude Code, Codex or Cursor.</span></div></li>
+        <li><div><b>Pull requests</b><span>Count found by the hook. Long press opens them.</span></div></li>
+      </ol>
+    </div>
   </div>
   <div class="card">
     <div class="row">
@@ -307,19 +382,21 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; }
     <div class="tiles" id="state-tiles"></div>
   </div>
   <div class="card">
-    <h3>All key designs from the renderer's golden test set</h3>
-    <p class="hint">These are the 21 images the renderer tests compare against byte-tolerantly. They include the awkward ones: unbreakable long words, identifier titles, Chinese text, 12 and 20 PRs, hub offline.</p>
+    <h3>The renderer's full test set</h3>
+    <p class="hint">The 21 images its tests compare against. Includes the awkward ones: unbreakable long words, identifier titles, Chinese text, 12 and 20 PRs, hub offline.</p>
     <div class="tiles" id="gold-tiles"></div>
   </div>
 </section>
 
 <!-- ===================== EVENTS ===================== -->
 <section class="view" id="view-events" aria-labelledby="h-events">
-  <div>
-    <h2 id="h-events">Event flow: from an agent hook to a key colour</h2>
-    <p class="lead">Each row ran the project's real mapper on a sample hook payload. The hook script prints nothing and exits 0 for all of them, so it can never change what an agent does. Trust shows how well the agent's own documentation backs the event.</p>
+  <div class="head">
+    <span class="eyebrow">Who calls the deck</span>
+    <h2 id="h-events">Callers and events</h2>
+    <p class="lead">Each agent calls a small hook script. The script posts one event and exits 0 with empty output, so it can never change what an agent does. Rows below ran the project's real mappers on sample payloads.</p>
   </div>
-  <div class="row" role="group" aria-label="Filter by agent" id="ev-filter"></div>
+  <div class="callers" id="callers"></div>
+  <div class="row" role="group" aria-label="Filter by caller" id="ev-filter"></div>
   <div class="ev-layout">
     <div class="evlist" id="evlist"></div>
     <div class="card detail" id="evdetail" aria-live="polite"></div>
@@ -328,16 +405,17 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; }
 
 <!-- ===================== SYSTEM ===================== -->
 <section class="view" id="view-system" aria-labelledby="h-system">
-  <div>
-    <h2 id="h-system">System: how the pieces fit and what was checked</h2>
+  <div class="head">
+    <span class="eyebrow">Architecture and evidence</span>
+    <h2 id="h-system">How the pieces fit, and what was checked</h2>
     <p class="lead">Everything runs on your own machine and talks over 127.0.0.1. No cloud service, no outbound network.</p>
   </div>
   <div class="flow">
-    <div class="node"><h3>Agents</h3><p>Claude Code, Codex CLI, Cursor call a hook on lifecycle events.</p><span class="mono">hooks, not a screen scrape</span></div>
+    <div class="node"><h3>Agents</h3><p>Claude Code, Codex CLI and Cursor call a hook on lifecycle events.</p><span class="mono">hooks, not a screen scrape</span></div>
     <div class="node"><h3>Hook script</h3><p>One dependency-free file. Posts the event, then exits 0 with empty output, within 800 ms.</p><span class="mono">agentdeck-hook.mjs</span></div>
-    <div class="node"><h3>Hub</h3><p>Keeps one record per session, sorts, expires stale ones, persists to a JSON file.</p><span class="mono">127.0.0.1:39270 · ingest token to write</span></div>
-    <div class="node"><h3>Plugin</h3><p>Renders 196 px key images, throttled to 2 updates per second per key. Holds the read token only.</p><span class="mono">Node 20 inside Studio · read token</span></div>
-    <div class="node"><h3>Studio and D200H</h3><p>Shows the images, reports key down and up. Presses focus a window or open a PR.</p><span class="mono">WebSocket to Studio</span></div>
+    <div class="node"><h3>Hub</h3><p>One record per session. Sorts, expires stale ones, saves to a JSON file.</p><span class="mono">127.0.0.1:39270 · ingest token writes</span></div>
+    <div class="node"><h3>Plugin</h3><p>Renders 196 px key images, at most 2 updates per second per key. Holds the read token only.</p><span class="mono">Node 20 in Studio · read token</span></div>
+    <div class="node"><h3>Studio and D200H</h3><p>Shows the images and reports key down and up. A press focuses a window or opens a PR.</p><span class="mono">WebSocket to Studio</span></div>
   </div>
 
   <div class="cols3">
@@ -345,18 +423,18 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; }
       <ul class="plain">
         <li>Type check and lint clean<small>TypeScript strict, ESLint on every package.</small></li>
         <li id="tests-li"></li>
-        <li>Plugin under Studio's own Node version<small>Tests and simulator run also passed under Node 20.12.2.</small></li>
-        <li>Ulanzi's simulator: 13 of 13 checks<small>Real plugin process, real hub, headless browser. Listed below.</small></li>
+        <li>Plugin under Studio's own Node version<small>Tests and simulator also passed on Node 20.12.2.</small></li>
+        <li>Ulanzi's simulator: 13 of 13 checks<small>Real plugin process, real hub, headless browser.</small></li>
         <li>Hook script against a real hub, every Claude event<small>Empty stdout and stderr, exit 0. Hub down, no token, garbage input: still silent.</small></li>
         <li>Hub security<small>No token gives 401; read token cannot ingest; foreign Host or Origin refused; token file mode 0600.</small></li>
         <li>Installers are dry-run first<small>Diff shown, backup written, nothing applied to any real config.</small></li>
-        <li>Packaging on Linux<small>Renderer binary loads from the packed folder under Node 20.12.2.</small></li>
+        <li>Packaging on Linux<small>Renderer binary loads from the packed folder on Node 20.12.2.</small></li>
       </ul>
     </div>
     <div class="card"><h3>Not verified</h3>
       <ul class="plain no">
-        <li>A real D200H and Ulanzi Studio<small>Key count (13, 14 or 15), icon data format, event order of a long press, install folder, Studio version.</small></li>
-        <li>Windows and macOS runs<small>Binaries are packed and present but never executed. Window focus has only been unit-tested.</small></li>
+        <li>A real D200H and Ulanzi Studio<small>Key count and layout, icon data format, event order of a long press, install folder, Studio version.</small></li>
+        <li>Windows and macOS runs<small>Binaries are packed but never executed. Window focus is only unit-tested.</small></li>
         <li>Codex hooks<small>Official docs returned 403. The shape comes from open-source code.</small></li>
         <li>Cursor hooks<small>Docs redirected to another site. Cursor can never show needs-you.</small></li>
         <li>PR links<small>Heuristic: scraped from PR command output and the final message.</small></li>
@@ -365,7 +443,7 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; }
     <div class="card"><h3>Safety rules the code follows</h3>
       <ul class="plain">
         <li>Read-only: no key can approve, deny or type into an agent.</li>
-        <li>The PermissionRequest hook can decide permissions in Claude Code; ours prints nothing and runs async.</li>
+        <li>Claude Code's PermissionRequest hook can decide permissions. Ours prints nothing and runs async.</li>
         <li>Loopback only. Two tokens: one writes, one reads.</li>
         <li>No global agent config is edited without a shown diff and <code>--apply</code>.</li>
         <li>No secrets in the repository; <code>.env.example</code> only.</li>
@@ -385,9 +463,10 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; }
 
 <!-- ===================== REVIEW ===================== -->
 <section class="view" id="view-review" aria-labelledby="h-review">
-  <div>
-    <h2 id="h-review">Review checklist: send your findings back</h2>
-    <p class="lead">Mark each item, add a note where something is off, then copy the summary and paste it into the chat. Your answers stay in this browser only.</p>
+  <div class="head">
+    <span class="eyebrow">Your verdict</span>
+    <h2 id="h-review">Review checklist</h2>
+    <p class="lead">Mark each item, add a note where something is off, then copy the summary and paste it into the chat. Answers stay in this browser only.</p>
   </div>
   <div class="card">
     <div class="sum" id="sum"></div>
@@ -403,13 +482,14 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; }
 const D = /*__DATA__*/null;
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, a = {}, ...kids) => { const n = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } kids.forEach(k => n.append(k)); return n; };
+const gl = (src, cls = 'gl') => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#g-' + src); s.append(u); return s; };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STATE_LABEL = { 'needs-you': 'Needs you', working: 'Working', starting: 'Starting', waiting: 'Waiting', done: 'Done', failed: 'Failed', stopped: 'Stopped', idle: 'Idle', removed: 'Removed', ignored: 'Ignored' };
 const SRC_LABEL = { 'claude-code': 'Claude Code', codex: 'Codex CLI', cursor: 'Cursor' };
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 
 /* ---------- tabs (plain hash routing) ---------- */
-const TABS = ['deck', 'designs', 'events', 'system', 'review'];
+const TABS = ['deck', 'faces', 'events', 'system', 'review'];
 function route() {
   const h = (location.hash || '#deck').slice(1);
   const t = TABS.includes(h) ? h : 'deck';
@@ -421,11 +501,18 @@ function route() {
 }
 addEventListener('hashchange', route);
 
+/* ---------- which hook last called each state, per caller ---------- */
+const HOOK = {
+  'claude-code': { starting: 'SessionStart', working: 'PostToolUse', 'needs-you': 'PermissionRequest', waiting: 'Stop (background tasks)', done: 'Stop', failed: 'StopFailure', stopped: 'Interrupt', idle: 'Notification: idle_prompt' },
+  codex: { starting: 'SessionStart', working: 'PostToolUse', 'needs-you': 'PermissionRequest', waiting: 'Stop', done: 'Stop', failed: 'Stop', stopped: 'Interrupt', idle: 'Stop' },
+  cursor: { starting: 'sessionStart', working: 'postToolUse', 'needs-you': 'not available', waiting: 'stop', done: 'stop (completed)', failed: 'stop (error)', stopped: 'stop (aborted)', idle: 'stop' },
+};
+
 /* ---------- deck state ---------- */
 const RANK = { 'needs-you': 0, failed: 1, working: 2, starting: 2.1, waiting: 3, done: 4, stopped: 5, idle: 5 };
 const S = {
   keys: 13, filters: { 'claude-code': true, codex: true, cursor: true }, longMs: 500, shortPr: false, pulse: true,
-  offline: false, view: 'list', prFor: null, prExpire: 0, phase: 0, counter: 100,
+  offline: false, view: 'list', prFor: null, prExpire: 0, phase: 0, counter: 100, insp: 0,
   sessions: D.sessions.map((s, i) => ({ id: s.id, source: s.source, title: s.title, project: s.project, prs: s.prs, state: s.start, updated: 100 - i })),
 };
 const byId = id => S.sessions.find(s => s.id === id);
@@ -437,40 +524,43 @@ const logLines = [];
 function log(msg) { logLines.unshift(msg); logLines.length = Math.min(logLines.length, 8); logEl.replaceChildren(...logLines.map(t => el('li', { text: t }))); }
 const toastEl = $('#toast');
 let toastTimer = 0;
-function toast(msg) { toastEl.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.textContent = S.view === 'pr' ? 'PR view. Press Back to return.' : 'Press a key. Hold it to open its pull requests.'; }, 3500); }
+const idleToast = () => S.view === 'pr' ? 'PR view. Press Back to return.' : 'Press a key. Hold it to open its pull requests.';
+function toast(msg) { toastEl.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.textContent = idleToast(); }, 3500); }
 
 /* what each slot shows */
 function slotView(i) {
-  if (S.offline) return i === 0 ? { img: D.status.offline, label: 'Hub offline' } : { img: D.blank, label: 'Empty' };
+  if (S.offline) return i === 0 ? { img: D.status.offline, label: 'Hub offline', kind: 'status', text: 'Hub offline' } : { img: D.blank, label: 'Empty', kind: 'blank' };
   if (S.view === 'pr') {
     const s = byId(S.prFor);
-    if (i === 0) return { img: D.back[s.id], label: 'Back', back: true };
+    if (i === 0) return { img: D.back[s.id], label: 'Back', back: true, kind: 'back', s };
     const url = s.prs[i - 1];
-    return url ? { img: D.prTiles[url], label: 'Pull request ' + /(\d+)$/.exec(url)[1], url } : { img: D.blank, label: 'Empty' };
+    return url ? { img: D.prTiles[url], label: 'Pull request ' + /(\d+)$/.exec(url)[1], url, kind: 'pr', s } : { img: D.blank, label: 'Empty', kind: 'blank' };
   }
   const v = visible();
-  if (!v.length) return i === 0 ? { img: D.status.empty, label: 'No agents' } : { img: D.blank, label: 'Empty' };
+  if (!v.length) return i === 0 ? { img: D.status.empty, label: 'No agents', kind: 'status', text: 'All clear' } : { img: D.blank, label: 'Empty', kind: 'blank' };
   const s = v[i];
-  if (!s) return { img: D.blank, label: 'Empty' };
+  if (!s) return { img: D.blank, label: 'Empty', kind: 'blank' };
   let img = D.tiles[s.id][s.state];
   if (s.state === 'needs-you' && S.pulse && !reduced && S.phase) img = D.tiles[s.id]['needs-you-pulse'];
-  return { img, s, label: `${SRC_LABEL[s.source]}, ${s.title}, ${STATE_LABEL[s.state]}, ${D.elapsed[s.state]}${s.prs.length ? ', ' + s.prs.length + ' pull requests' : ''}` };
+  return { img, s, kind: 'session', label: `${SRC_LABEL[s.source]}, ${s.title}, ${STATE_LABEL[s.state]}, ${D.elapsed[s.state]}${s.prs.length ? ', ' + s.prs.length + ' pull requests' : ''}` };
 }
 
 /* ---------- grid ---------- */
 const keysEl = $('#keys');
-let keyEls = [];
+let keyEls = [], slotEls = [];
 function buildGrid() {
   const n = S.keys, cols = n === 9 ? 3 : 5, cells = n === 9 ? 9 : 15;
   keysEl.className = 'keys c' + cols;
   keysEl.replaceChildren();
-  keyEls = [];
+  keyEls = []; slotEls = [];
   for (let i = 0; i < n; i++) {
     const b = el('button', { class: 'key', type: 'button', 'data-slot': i }, el('img', { alt: '', draggable: 'false' }));
+    const slot = el('div', { class: 'slot' }, b, el('span', { class: 'num', text: String(i + 1) }));
     wirePress(b, i);
-    keysEl.append(b); keyEls.push(b);
+    keysEl.append(slot); keyEls.push(b); slotEls.push(slot);
   }
-  if (cells > n) keysEl.append(el('div', { class: 'infowin', style: `--span:${cells - n}`, id: 'infowin' }));
+  if (cells > n) keysEl.append(el('div', { class: 'infowin', style: `--span:${cells - n}`, id: 'infowin' }, el('div')));
+  S.insp = Math.min(S.insp, n - 1);
   render(true);
 }
 function render(force) {
@@ -479,15 +569,47 @@ function render(force) {
     const img = b.firstChild;
     if (force || img.dataset.k !== v.img) { img.src = v.img; img.dataset.k = v.img; }
     b.setAttribute('aria-label', `Key ${i + 1}: ${v.label}`);
-    b.classList.toggle('first', i === 0 && S.view === 'list' && !S.offline && visible()[0]?.state === 'needs-you');
+    b.classList.toggle('sel', i === S.insp);
+    slotEls[i].classList.toggle('is-first', i === 0 && S.view === 'list' && !S.offline && visible()[0]?.state === 'needs-you');
   });
   const need = needCount();
   $('#count-need').textContent = need + (need === 1 ? ' needs you' : ' need you');
   const iw = $('#infowin');
-  if (iw) { const v = visible(); iw.replaceChildren(el('b', { text: S.offline ? 'Hub offline' : v.length + ' sessions' }), el('span', { text: 'Info window (assumed)' }), el('span', { text: need ? need + ' waiting on you' : 'nothing waiting' })); }
+  if (iw) {
+    const v = visible();
+    const n = st => v.filter(s => s.state === st).length;
+    iw.firstChild.replaceChildren(
+      el('b', { text: S.offline ? 'Hub offline' : v.length + ' sessions' }),
+      S.offline ? el('span', { text: 'Waiting for 127.0.0.1:39270' }) : el('div', { class: 'iw-row' },
+        ...[['needs you', n('needs-you'), '#ff9a1f'], ['working', n('working') + n('starting'), '#4d8eff'], ['done', n('done'), '#30d17c'], ['failed', n('failed'), '#ff5c5c']].map(([t, c, col]) => { const s = el('span', { text: `${c} ${t}` }); s.style.setProperty('--c', col); return s; })));
+  }
+  const chin = $('#chin'); chin.classList.toggle('off', S.offline); chin.firstChild.replaceChildren(el('i'), document.createTextNode(S.offline ? 'Hub offline' : 'Hub online'));
   const left = S.view === 'pr' ? Math.max(0, Math.ceil((S.prExpire - Date.now()) / 1000)) : 0;
-  $('#crumb').textContent = S.view === 'pr' ? `PR view · returns in ${left}s` : (S.offline ? 'hub offline' : '');
+  $('#crumb').textContent = S.view === 'pr' ? `PR view · back in ${left}s` : '';
+  inspect();
 }
+
+/* ---------- key inspector ---------- */
+function inspect() {
+  const i = S.insp, v = slotView(i), box = $('#insp');
+  const dl = (rows) => el('dl', {}, ...rows.flatMap(([k, x]) => [el('dt', { text: k }), x instanceof Node ? el('dd', {}, x) : el('dd', { text: x })]));
+  const img = el('img', { src: v.img, alt: '' });
+  if (v.kind === 'session') {
+    const s = v.s;
+    const caller = el('span', { class: 'caller' }, gl(s.source), document.createTextNode(SRC_LABEL[s.source]));
+    box.replaceChildren(img, el('div', {}, el('div', { class: 'ttl', text: s.title }), el('div', { style: 'height:8px' }), dl([
+      ['Key', String(i + 1)], ['Called by', caller], ['Hook', HOOK[s.source][s.state]],
+      ['State', el('span', { class: 'chip s-' + s.state, text: STATE_LABEL[s.state] })], ['In state', D.elapsed[s.state]], ['Project', s.project],
+      ['Pull requests', s.prs.length ? s.prs.map(u => '#' + /(\d+)$/.exec(u)[1]).join(', ') : 'none'],
+    ])), el('div', { class: 'acts' },
+      el('div', {}, el('b', { text: 'Short press' }), el('span', { text: S.shortPr && s.prs.length ? 'Opens the PR view' : `Brings the ${SRC_LABEL[s.source]} window to the front` })),
+      el('div', {}, el('b', { text: 'Long press' }), el('span', { text: s.prs.length ? 'Opens its pull requests' : 'Nothing: no pull requests' }))));
+  } else {
+    const what = { back: 'Back to the session list', pr: 'Opens this pull request in your browser', status: v.text, blank: 'Unused key' }[v.kind];
+    box.replaceChildren(img, el('div', {}, el('div', { class: 'ttl', text: v.label }), el('div', { style: 'height:8px' }), dl([['Key', String(i + 1)], ['Kind', v.kind === 'status' ? 'Status' : v.kind === 'blank' ? 'Empty' : v.kind === 'back' ? 'Back' : 'Pull request'], ['Short press', what || '']])));
+  }
+}
+const setInsp = i => { if (S.insp !== i) { S.insp = i; render(); } };
 
 /* ---------- presses ---------- */
 let press = null;
@@ -497,9 +619,10 @@ function wirePress(b, slot) {
     if (press) return;
     b.style.setProperty('--hold', S.longMs + 'ms');
     b.classList.add('holding');
-    const p = { slot, b, t0: performance.now(), long: false };
+    const p = { slot, b, long: false };
     p.timer = setTimeout(() => { p.long = true; b.classList.remove('holding'); onLong(slot, b); }, S.longMs);
     press = p;
+    setInsp(slot);
     log(`keydown on key ${slot + 1}`);
   };
   const up = () => {
@@ -513,6 +636,8 @@ function wirePress(b, slot) {
   b.addEventListener('pointerup', up);
   b.addEventListener('pointercancel', cancel);
   b.addEventListener('pointerleave', cancel);
+  b.addEventListener('pointerenter', () => setInsp(slot));
+  b.addEventListener('focus', () => setInsp(slot));
   b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); down(); } });
   b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); up(); } });
   b.addEventListener('contextmenu', e => e.preventDefault());
@@ -548,7 +673,7 @@ const SCEN = [
   { t: 'You answer', d: 'PostToolUse', run() { const s = visible().find(x => x.state === 'needs-you'); if (s) set(s.id, 'working', `${s.source} PostToolUse → working`); else log('nobody needs you right now'); } },
   { t: 'A turn finishes', d: 'Stop', run() { const s = visible().find(x => x.state === 'working'); if (s) set(s.id, 'done', `${s.source} Stop → done`); else log('nothing is working'); } },
   { t: 'Cursor run fails', d: 'stop, status error', run() { set('cu-frames', 'failed', 'cursor stop (error) → failed'); } },
-  { t: 'Hub goes offline', d: 'stop the daemon', toggle: true, run() { S.offline = !S.offline; if (S.view === 'pr') { S.view = 'list'; S.prFor = null; } log(S.offline ? 'hub unreachable → key 1 shows Hub offline' : 'hub back → keys repaint'); this.btn.firstChild.textContent = S.offline ? 'Hub comes back' : 'Hub goes offline'; this.btn.setAttribute('aria-pressed', S.offline); render(); } },
+  { t: 'Hub goes offline', d: 'stop the daemon', run() { S.offline = !S.offline; if (S.view === 'pr') { S.view = 'list'; S.prFor = null; } log(S.offline ? 'hub unreachable → key 1 shows Hub offline' : 'hub back → keys repaint'); this.btn.firstChild.textContent = S.offline ? 'Hub comes back' : 'Hub goes offline'; this.btn.setAttribute('aria-pressed', S.offline); render(); } },
   { t: 'Reset demo', d: 'original sessions', run() { S.sessions.forEach((s, i) => { s.state = D.sessions[i].start; s.updated = 100 - i; }); S.offline = false; S.view = 'list'; S.prFor = null; S.counter = 100; SCEN[5].btn.firstChild.textContent = 'Hub goes offline'; SCEN[5].btn.setAttribute('aria-pressed', 'false'); log('demo reset'); render(); } },
 ];
 function set(id, state, msg) { const s = byId(id); s.state = state; s.updated = ++S.counter; log(msg); const first = visible()[0]; if (first && first.id === id && state === 'needs-you') toast(`Key 1 is now ${s.project}`); render(); }
@@ -556,45 +681,55 @@ const scenEl = $('#scen');
 SCEN.forEach(sc => { const b = el('button', { class: 'btn', type: 'button' }, el('span', { text: sc.t }), el('small', { text: sc.d })); sc.btn = b; b.addEventListener('click', () => sc.run()); scenEl.append(b); });
 
 /* ---------- inspector wiring ---------- */
-$('#opt-keys').addEventListener('change', e => { S.keys = +e.target.value; S.view = 'list'; buildGrid(); log(`${S.keys} keys`); });
+$('#opt-keys').addEventListener('change', e => { S.keys = +e.target.value; S.view = 'list'; buildGrid(); log(`layout: ${e.target.selectedOptions[0].text}`); });
 for (const src of ['claude-code', 'codex', 'cursor']) $('#f-' + src).addEventListener('change', e => { S.filters[src] = e.target.checked; S.view = 'list'; render(); log(`${SRC_LABEL[src]} ${e.target.checked ? 'shown' : 'hidden'}`); });
 $('#opt-long').addEventListener('input', e => { const v = parseInt(e.target.value, 10); S.longMs = Number.isFinite(v) ? Math.min(2000, Math.max(150, v)) : 500; });
-$('#opt-short-pr').addEventListener('change', e => { S.shortPr = e.target.checked; });
+$('#opt-short-pr').addEventListener('change', e => { S.shortPr = e.target.checked; render(); });
 $('#opt-pulse').addEventListener('change', e => { S.pulse = e.target.checked; render(); });
-if (reduced) { $('#pulse-note').textContent = 'Your system asks for reduced motion, so this demo does not animate the pulse.'; }
-else $('#pulse-note').textContent = 'The pulse swaps two images twice a second, only on needs-you keys.';
+$('#pulse-note').textContent = reduced ? 'Your system asks for reduced motion, so this demo does not animate the pulse.' : 'The pulse swaps two images twice a second, only on needs-you keys.';
 setInterval(() => { S.phase ^= 1; if (S.view === 'pr' && Date.now() > S.prExpire) leavePr('30 s passed: back to the session list'); if (S.view === 'pr' || S.pulse) render(); }, 500);
 
-/* ---------- designs ---------- */
+/* ---------- key faces ---------- */
+const anat = D.sessions.find(s => s.id === 'cu-frames');
+const big = $('#anat-img');
+big.append(el('img', { src: D.tiles[anat.id].working, alt: `Working key for ${anat.title}, called by ${SRC_LABEL[anat.source]}` }));
+[[1, 13, 18], [2, 91, 18], [3, 50, 49], [4, 31, 80], [5, 24, 90], [6, 91, 90]].forEach(([n, x, y]) => big.append(el('span', { class: 'dot', style: `left:${x}%;top:${y}%`, text: String(n), 'aria-hidden': 'true' })));
 const dsel = $('#d-session');
 D.sessions.forEach(s => dsel.append(el('option', { value: s.id, text: `${SRC_LABEL[s.source]}: ${s.title}` })));
 function drawStates() {
   const id = dsel.value;
-  $('#state-tiles').replaceChildren(...[...D.states, 'needs-you-pulse'].map(st => el('figure', { class: 'tile' }, el('img', { src: D.tiles[id][st], alt: `${STATE_LABEL[st] || 'Needs you, pulse frame'} key for ${byId(id).title}` }), el('figcaption', {}, el('b', { text: st === 'needs-you-pulse' ? 'Needs you (pulse frame)' : STATE_LABEL[st] }), el('span', { text: 'elapsed ' + D.elapsed[st === 'needs-you-pulse' ? 'needs-you' : st] })))));
+  $('#state-tiles').replaceChildren(...[...D.states, 'needs-you-pulse'].map(st => el('figure', { class: 'tile' }, el('img', { src: D.tiles[id][st], alt: `${STATE_LABEL[st] || 'Needs you, pulse frame'} key for ${byId(id).title}` }), el('figcaption', {}, el('b', { text: st === 'needs-you-pulse' ? 'Needs you, pulse frame' : STATE_LABEL[st] }), el('span', { text: 'elapsed ' + D.elapsed[st === 'needs-you-pulse' ? 'needs-you' : st] })))));
 }
 dsel.addEventListener('change', drawStates);
 $('#d-size').addEventListener('input', e => { document.documentElement.style.setProperty('--tile', e.target.value + 'px'); $('#d-size-v').textContent = e.target.value; });
 document.documentElement.style.setProperty('--tile', '130px');
-$('#gold-tiles').replaceChildren(...D.gold.map(g => el('figure', { class: 'tile' }, el('img', { src: g.file, alt: g.label }), el('figcaption', {}, el('b', { text: g.label }), el('span', { text: g.name })))));
+$('#gold-tiles').replaceChildren(...D.gold.map(g => el('figure', { class: 'tile' }, el('img', { src: g.file, alt: g.label }), el('figcaption', {}, el('b', { text: g.label })))));
 
-/* ---------- events ---------- */
+/* ---------- callers + events ---------- */
+const CALLERS = [
+  { id: 'claude-code', where: '~/.claude/settings.json', ev: '10 hook events', needs: 'Yes, PermissionRequest and Notification', trust: 'Documented by Anthropic', cls: 't-doc' },
+  { id: 'codex', where: 'hooks.json in the Codex config folder', ev: '7 hook events, plus a legacy notify program', needs: 'Yes, PermissionRequest (source-derived)', trust: 'Source code only, docs unreachable', cls: 't-src' },
+  { id: 'cursor', where: '~/.cursor/hooks.json', ev: '5 non-blocking hook events', needs: 'Never: no documented approval event', trust: 'Unverified, docs redirected', cls: 't-unv' },
+];
+$('#callers').replaceChildren(...CALLERS.map(c => el('div', { class: 'card cc' },
+  el('header', {}, el('span', { class: 'gbox' }, gl(c.id, '')), el('h3', { text: SRC_LABEL[c.id] })),
+  el('div', {}, el('span', { class: 'chip ' + c.cls, text: c.trust })),
+  el('dl', {}, el('dt', { text: 'Calls via' }), el('dd', { text: c.where }), el('dt', { text: 'Sends' }), el('dd', { text: c.ev }), el('dt', { text: 'Needs you' }), el('dd', { text: c.needs })))));
 const TRUST = { 'Documented by Anthropic': 't-doc', 'Source code only, docs unreachable': 't-src', 'Unverified, docs redirected': 't-unv' };
 let evFilter = 'all', evSel = 0;
 function drawEvents() {
-  const f = $('#ev-filter');
-  f.replaceChildren(...['all', 'claude-code', 'codex', 'cursor'].map(a => { const b = el('button', { class: 'btn', type: 'button', 'aria-pressed': String(evFilter === a), text: a === 'all' ? 'All agents' : SRC_LABEL[a] }); b.addEventListener('click', () => { evFilter = a; evSel = D.rows.findIndex(r => a === 'all' || r.agent === a); drawEvents(); }); return b; }));
-  const list = $('#evlist');
-  list.replaceChildren(...D.rows.map((r, i) => ({ r, i })).filter(({ r }) => evFilter === 'all' || r.agent === evFilter).map(({ r, i }) => {
+  $('#ev-filter').replaceChildren(...['all', 'claude-code', 'codex', 'cursor'].map(a => { const b = el('button', { class: 'btn', type: 'button', 'aria-pressed': String(evFilter === a), text: a === 'all' ? 'All callers' : SRC_LABEL[a] }); b.addEventListener('click', () => { evFilter = a; evSel = D.rows.findIndex(r => a === 'all' || r.agent === a); drawEvents(); }); return b; }));
+  $('#evlist').replaceChildren(...D.rows.map((r, i) => ({ r, i })).filter(({ r }) => evFilter === 'all' || r.agent === evFilter).map(({ r, i }) => {
     const b = el('button', { class: 'evrow', type: 'button', 'aria-pressed': String(i === evSel) },
       el('span', { class: 'ev-n', text: r.event + (r.payload.notification_type ? ' · ' + r.payload.notification_type : '') }),
       el('span', { class: 'chip s-' + r.state, text: STATE_LABEL[r.state] || r.state }),
-      el('span', { class: 'ev-a', text: SRC_LABEL[r.agent] }));
+      el('span', { class: 'ev-a' }, gl(r.agent), document.createTextNode(SRC_LABEL[r.agent])));
     b.addEventListener('click', () => { evSel = i; drawEvents(); });
     return b;
   }));
   const r = D.rows[evSel];
   $('#evdetail').replaceChildren(
-    el('div', { class: 'row' }, el('h3', { text: r.event }), el('span', { class: 'chip ' + TRUST[r.trust], text: r.trust })),
+    el('div', { class: 'row' }, el('h3', { text: r.event }), el('span', { class: 'caller' }, gl(r.agent), document.createTextNode(SRC_LABEL[r.agent])), el('span', { class: 'chip ' + TRUST[r.trust], text: r.trust })),
     el('p', { class: 'hint', text: r.note || 'Standard mapping.' }),
     el('div', { class: 'sample' }, el('span', { class: 'hint', text: '1. What the agent sends to the hook (sample)' }), el('pre', { text: JSON.stringify(r.payload, null, 2) })),
     el('div', { class: 'sample' }, el('span', { class: 'hint', text: '2. What the hook posts to the hub' }), el('pre', { text: r.mapped ? JSON.stringify(r.mapped, null, 2) : 'nothing: this event does not change the state' })),
@@ -604,44 +739,45 @@ function drawEvents() {
 
 /* ---------- system ---------- */
 const total = D.tests.reduce((a, t) => a + t.n, 0);
-$('#tests-li').innerHTML = `<span>${total} automated tests pass</span><small>On Node 22 and on Node 20.12.2, the version Ulanzi Studio bundles.</small>`;
+$('#tests-li').replaceChildren(el('span', { text: `${total} automated tests pass` }), el('small', { text: 'On Node 22 and on Node 20.12.2, the version Ulanzi Studio bundles.' }));
 $('#tests-body').replaceChildren(...D.tests.map(t => el('tr', {}, el('td', { text: t.file }), el('td', { class: 'num', text: String(t.n) }), el('td', { text: t.what }))), el('tr', {}, el('th', { text: 'Total' }), el('td', { class: 'num', text: String(total) }), el('td')));
 $('#sim-list').replaceChildren(...D.simChecks.map(c => el('li', { text: c })));
 
 /* ---------- review checklist ---------- */
 const ITEMS = [
   { g: 'Front end and user experience (use the Deck tab)', i: [
-    ['U1', 'At a glance, is key 1 clearly the session that needs you?', 'Orange key, label, and the "1" marker. Try "Claude asks permission".'],
-    ['U2', 'Can you tell the states apart without relying on colour?', 'Each state has its own label and glyph. Check the Key designs tab.'],
-    ['U3', 'Are titles readable at key size, including the long and Chinese ones?', 'Look at the three-line cards and the 12 and 20 PR badges.'],
-    ['U4', 'Does short press versus long press feel right?', 'Hold a key with a PR badge. Is 500 ms too short, too long, or fine? Does the progress bar help?'],
-    ['U5', 'Is the PR view understandable, and is Back obvious?', 'Back is key 1. It also returns by itself after 30 s.'],
-    ['U6', 'Is the pulse on needs-you keys welcome or annoying?', 'It can be switched off in the Property Inspector.'],
-    ['U7', 'Is "Hub offline" clear enough and what would you do next?', 'Use "Hub goes offline" in the Deck tab.'],
-    ['U8', 'Is anything missing you would want on a key?', 'For example cost, model name, branch, a count of sessions.'],
+    ['U1', 'At a glance, is key 1 clearly the session that needs you?', 'Orange key, glowing frame, label. Try "Claude asks permission".'],
+    ['U2', 'Can you tell which agent called each key?', 'The caller pill at the bottom left of every key, and "Called by" in the key inspector.'],
+    ['U3', 'Can you tell the states apart without relying on colour?', 'Each state has its own label and glyph. See the Key faces tab.'],
+    ['U4', 'Are titles readable at key size, including the long and Chinese ones?', 'Look at the PR badges and long titles.'],
+    ['U5', 'Does the key layout match your device?', 'Number of keys, rows, and where the info window sits. Tell me what differs.'],
+    ['U6', 'Does short press versus long press feel right?', 'Hold a key with a PR badge. Is 500 ms too short, too long, or fine? Does the progress bar help?'],
+    ['U7', 'Is the PR view understandable, and is Back obvious?', 'Back is key 1. It also returns by itself after 30 s.'],
+    ['U8', 'Is the pulse on needs-you keys welcome or annoying?', 'It can be switched off in the Property Inspector.'],
+    ['U9', 'Is "Hub offline" clear enough, and what would you do next?', 'Use "Hub goes offline" in the Deck tab.'],
+    ['U10', 'Is anything missing you would want on a key?', 'For example cost, model name, branch, a count of sessions.'],
   ] },
   { g: 'On the real device (only you can do these)', i: [
     ['D1', 'Plugin appears in Studio as AgentDeck › Agent Slot after install.', 'Send back the install folder you used and the Studio version.'],
-    ['D2', 'How many LCD keys does Studio really offer, and which ids?', '13, 14 or 15. This sets the default slot count.'],
+    ['D2', 'How many LCD keys does Studio really offer, and which ids?', 'This sets the default slot count.'],
     ['D3', 'Do the key images show (data URL format)?', 'If keys stay default, tell me; I switch to bare base64.'],
     ['D4', 'Key 1 shows the session that needs you, in orange.', '"npm run mock" cycles all states.'],
     ['D5', 'Short press brings the agent window to the front.', 'macOS: allow Ulanzi Studio to control System Events the first time.'],
     ['D6', 'Long press opens the PR view; a PR key opens the browser; Back returns.', 'If long press does nothing, use the "short press opens PR view" fallback and send the debug log.'],
     ['D7', 'Pressing a key twice quickly does not act twice.', ''],
-    ['D8', 'Claude Code hooks installed (after reading the diff), live session shows on a key.', '"npm run install:plugin -- claude-hooks" first shows a diff.'],
+    ['D8', 'Claude Code hooks installed (after reading the diff), a live session shows on a key.', '"npm run install:plugin -- claude-hooks" first shows a diff.'],
     ['D9', 'Codex hooks work (approve the hook inside Codex when asked).', 'Rests on unverified documentation. Tell me what Codex really does.'],
     ['D10', 'Cursor hooks work, if you use Cursor.', 'It can never show needs-you.'],
     ['D11', 'Stop the hub: Hub offline within seconds, and recovery on restart.', ''],
     ['D12', 'Switch Studio page and back: keys repaint.', ''],
   ] },
 ];
-const KEY = 'agentdeck-review-v1';
+const KEY = 'agentdeck-review-v2';
 let ans = {};
 try { ans = JSON.parse(store.get(KEY) || '{}') || {}; } catch { ans = {}; }
 const save = () => store.set(KEY, JSON.stringify(ans));
 function drawReview() {
-  const g = $('#groups');
-  g.replaceChildren(...ITEMS.map(grp => el('div', { class: 'group' }, el('h3', { text: grp.g }), ...grp.i.map(([id, q, exp]) => {
+  $('#groups').replaceChildren(...ITEMS.map(grp => el('div', { class: 'group' }, el('h3', { text: grp.g }), ...grp.i.map(([id, q, exp]) => {
     const a = ans[id] || {};
     const seg = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': `Answer for ${id}` });
     [['ok', 'ok', 'Works'], ['bad', 'bad', 'Issue'], ['skip', 'skip', 'Skip']].forEach(([v, cls, lab]) => {
@@ -676,7 +812,7 @@ $('#clear-btn').addEventListener('click', () => { ans = {}; save(); drawReview()
 
 /* ---------- boot ---------- */
 buildGrid(); drawStates(); drawEvents(); drawReview(); route();
-log('demo loaded: 8 sessions across 3 agents');
+log('demo loaded: 8 sessions across 3 callers');
 </script>
 </body>
 </html>

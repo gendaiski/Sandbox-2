@@ -269,21 +269,34 @@ function drawSession(ctx: Ctx, k: SessionKey) {
   const top = 30 + (55 - lay.title.lines.length * lay.title.lineHeight) / 2;
   lay.title.lines.forEach((line, i) => ctx.fillText(line, PAD, top + i * lay.title.lineHeight + (lay.title.lineHeight + lay.title.size * 0.7) / 2));
 
-  // footer row 1: project. row 2: source glyph + name on the left, PR badge on the right
+  // footer row 1: project. row 2: "who is calling" pill (source glyph + name) on the left, PR pill on the right
   ctx.fillStyle = sub;
   ctx.font = font('regular', 10.5);
-  ctx.fillText(lay.project, PAD, 96);
-  sourceGlyph(ctx, k.source, PAD, 100.6, sub);
-  ctx.font = font('regular', 9);
-  ctx.fillText(SOURCE_NAME[k.source], PAD + 13, 108);
+  ctx.fillText(lay.project, PAD, 93.5);
+  const pillTop = 98.4;
+  const pillH = 11.8;
+  const chip = needs ? alpha(C.darkInk, 0.16) : alpha(C.ink, 0.13);
+  const chipInk = needs ? C.darkInk : C.softInk;
+  ctx.font = font('semi', 9);
+  const nameW = ctx.measureText(SOURCE_NAME[k.source]).width;
+  ctx.fillStyle = chip;
+  ctx.beginPath();
+  ctx.roundRect(PAD, pillTop, 5 + 9 + 3 + nameW + 6, pillH, 4);
+  ctx.fill();
+  sourceGlyph(ctx, k.source, PAD + 5, pillTop + (pillH - 9) / 2, chipInk);
+  ctx.fillStyle = chipInk;
+  ctx.fillText(SOURCE_NAME[k.source], PAD + 5 + 9 + 3, pillTop + 8.6);
   if (lay.prBadge) {
-    ctx.font = font('bold', 10.5);
+    ctx.font = font('bold', 10);
     const w = ctx.measureText(lay.prBadge).width;
+    const pw = 5 + 9 + 3 + w + 6;
+    ctx.fillStyle = chip;
+    ctx.beginPath();
+    ctx.roundRect(SIDE - PAD - pw, pillTop, pw, pillH, 4);
+    ctx.fill();
+    prIcon(ctx, SIDE - PAD - pw + 5, pillTop + (pillH - 9) / 2, ink);
     ctx.fillStyle = ink;
-    ctx.textAlign = 'right';
-    ctx.fillText(lay.prBadge, SIDE - PAD, 108);
-    ctx.textAlign = 'left';
-    prIcon(ctx, SIDE - PAD - w - 12, 100.2, ink);
+    ctx.fillText(lay.prBadge, SIDE - PAD - pw + 5 + 9 + 3, pillTop + 8.8);
   }
 }
 
