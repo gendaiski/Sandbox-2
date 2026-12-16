@@ -1,0 +1,34 @@
+{
+  "name": "agentdeck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read-only live status of AI coding agents on an Ulanzi D200H",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "workspaces": ["shared", "hub", "adapters", "plugin"],
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "mock": "tsx scripts/mock.ts",
+    "build": "tsx scripts/build.ts",
+    "pack": "tsx scripts/pack.ts",
+    "install:plugin": "tsx scripts/install.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^20.12.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/ws": "^8.5.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "pixelmatch": "^7.1.0",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  }
+}

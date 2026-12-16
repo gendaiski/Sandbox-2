@@ -1,0 +1,17 @@
+AgentDeck
+Copyright (C) 2026 AgentDeck contributors
+Licensed under the GNU Affero General Public License v3.0 only (see LICENSE).
+
+Third-party material
+--------------------
+plugin/libs/ (vendored copy of the Ulanzi Node SDK)
+  Source: https://github.com/UlanziTechnology/plugin-common-node
+  Copyright Ulanzi Technology. Licensed under the Apache License, Version 2.0.
+  See plugin/libs/LICENSE.SDK. Modifications are marked in the file headers.
+
+Design reference (no code copied)
+  https://github.com/subhanmahmood/t3code-mx-keypad (MIT) inspired the key
+  states, layout and behaviour. No source from that project is included.
+
+Fonts
+  See plugin/resources/fonts/ for the font license (SIL OFL 1.1).

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+*.log
+.env
+.env.local
+tokens.json
+plugin/com.ulanzi.agentdeck.ulanziPlugin/app.js
+plugin/com.ulanzi.agentdeck.ulanziPlugin/node_modules/
+plugin/com.ulanzi.agentdeck.ulanziPlugin/ws-port.js

@@ -1,0 +1,2 @@
+{ "name": "@agentdeck/hub", "version": "0.1.0", "private": true, "type": "module", "main": "src/index.ts", "license": "AGPL-3.0-only",
+  "dependencies": { "@agentdeck/shared": "*", "ws": "^8.18.0" } }
