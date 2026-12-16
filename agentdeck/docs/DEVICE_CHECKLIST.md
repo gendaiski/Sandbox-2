@@ -8,7 +8,7 @@ Prerequisites: Node 20.12+, Windows 10+ or macOS 12+, Ulanzi Studio with your D2
 
 ## A. Before touching Studio (2 minutes)
 1. `npm install && npm run dev -- --mock` and leave it running. Expected: `[agentdeck-hub] listening on http://127.0.0.1:39270`.
-2. `curl http://127.0.0.1:39270/healthz` returns `ok`.
+2. `curl http://127.0.0.1:39270/healthz` returns `{"ok":true}`.
 
 ## B. Install the plugin
 3. `npm run pack` (current OS). **Windows/macOS only: this is the first time the native renderer binary for that OS runs.**
