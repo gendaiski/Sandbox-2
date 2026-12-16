@@ -1,0 +1,6 @@
+{
+  "Name": "AgentDeck",
+  "Description": "Live, read-only status of your AI coding agents.",
+  "Actions": [{ "Name": "Agent Slot", "Tooltip": "Shows one agent session." }],
+  "Localization": {}
+}

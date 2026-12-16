@@ -1,0 +1,32 @@
+{
+  "Author": "AgentDeck contributors",
+  "Name": "AgentDeck",
+  "Description": "Live, read-only status of your Claude Code, Codex and Cursor sessions on the keys.",
+  "Icon": "resources/icon.png",
+  "Version": "0.1.0",
+  "Category": "AgentDeck",
+  "CategoryIcon": "resources/icon.png",
+  "CodePath": "plugin/app.js",
+  "Type": "JavaScript",
+  "Inspect": "--inspect=127.0.0.1:9231",
+  "UUID": "com.ulanzi.ulanzistudio.agentdeck",
+  "Actions": [
+    {
+      "Name": "Agent Slot",
+      "Icon": "resources/slot.png",
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "state": 0,
+      "States": [{ "Name": "Default", "Image": "resources/slot.png" }],
+      "Tooltip": "Shows one agent session. Place several; key order sets which session each shows (most urgent first).",
+      "UUID": "com.ulanzi.ulanzistudio.agentdeck.slot",
+      "SupportedInMultiActions": false,
+      "DisableAutomaticStates": true,
+      "Controllers": ["Keypad"],
+      "Devices": []
+    }
+  ],
+  "OS": [
+    { "Platform": "windows", "MinimumVersion": "10" },
+    { "Platform": "mac", "MinimumVersion": "12" }
+  ]
+}
