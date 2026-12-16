@@ -1,0 +1,252 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`layout snapshots (exact) > cjk 1`] = `
+{
+  "elapsed": "3m",
+  "label": "WORKING",
+  "labelTracking": 0.5,
+  "prBadge": "",
+  "project": "网站",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "修复登录页面",
+      "的响应式布…",
+    ],
+    "size": 14,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > done 1`] = `
+{
+  "elapsed": "1h",
+  "label": "DONE",
+  "labelTracking": 0.5,
+  "prBadge": "2",
+  "project": "scratch",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "Enable linked",
+      "environments",
+    ],
+    "size": 14,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > failed 1`] = `
+{
+  "elapsed": "41m",
+  "label": "FAILED",
+  "labelTracking": 0.5,
+  "prBadge": "",
+  "project": "scratch",
+  "title": {
+    "lineHeight": 23,
+    "lines": [
+      "cat feed",
+      "tracker",
+    ],
+    "size": 21,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > flash 1`] = `
+{
+  "elapsed": "3m",
+  "label": "DONE",
+  "labelTracking": 0.5,
+  "prBadge": "",
+  "project": "agentd…",
+  "title": {
+    "lineHeight": 23,
+    "lines": [
+      "Pressed",
+      "key",
+    ],
+    "size": 21,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > identifier-title 1`] = `
+{
+  "elapsed": "58s",
+  "label": "WORKING",
+  "labelTracking": 0.5,
+  "prBadge": "",
+  "project": "agentdeck",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "refactor/hub-",
+      "session-sto…",
+    ],
+    "size": 14,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > idle 1`] = `
+{
+  "elapsed": "2d",
+  "label": "IDLE",
+  "labelTracking": 0.5,
+  "prBadge": "",
+  "project": "content-pla…",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "Pre-AI",
+      "transcript st…",
+    ],
+    "size": 14,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > long-word 1`] = `
+{
+  "elapsed": "12m",
+  "label": "DONE",
+  "labelTracking": 0.5,
+  "prBadge": "20",
+  "project": "a-very-long…",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "ThisIsAnExtre",
+      "melyLongSi…",
+    ],
+    "size": 14,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > needs-you 1`] = `
+{
+  "elapsed": "2m",
+  "label": "NEEDS YOU",
+  "labelTracking": 0.1,
+  "prBadge": "1",
+  "project": "resume-tailor",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "Polish inline",
+      "resume edit…",
+    ],
+    "size": 14,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > needs-you-pulse 1`] = `
+{
+  "elapsed": "2m",
+  "label": "NEEDS YOU",
+  "labelTracking": 0.1,
+  "prBadge": "1",
+  "project": "resume-tailor",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "Polish inline",
+      "resume edit…",
+    ],
+    "size": 14,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > starting 1`] = `
+{
+  "elapsed": "4s",
+  "label": "STARTING",
+  "labelTracking": 0.5,
+  "prBadge": "",
+  "project": "subhanio-pl…",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "Identify high-",
+      "performing…",
+    ],
+    "size": 14,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > stopped 1`] = `
+{
+  "elapsed": "3h",
+  "label": "STOPPED",
+  "labelTracking": 0.5,
+  "prBadge": "",
+  "project": "scratch",
+  "title": {
+    "lineHeight": 23,
+    "lines": [
+      "tv adb",
+    ],
+    "size": 21,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > waiting 1`] = `
+{
+  "elapsed": "14m",
+  "label": "WAITING",
+  "labelTracking": 0.5,
+  "prBadge": "12",
+  "project": "t3code",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "Open linked",
+      "pull requests",
+    ],
+    "size": 14,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > working 1`] = `
+{
+  "elapsed": "7m",
+  "label": "WORKING",
+  "labelTracking": 0.5,
+  "prBadge": "",
+  "project": "scratch",
+  "title": {
+    "lineHeight": 23,
+    "lines": [
+      "logi",
+      "options",
+    ],
+    "size": 21,
+  },
+}
+`;
+
+exports[`layout snapshots (exact) > working-long 1`] = `
+{
+  "elapsed": "26m",
+  "label": "WORKING",
+  "labelTracking": 0.4,
+  "prBadge": "2",
+  "project": "subhanio-pl…",
+  "title": {
+    "lineHeight": 16,
+    "lines": [
+      "Hosted Frame",
+      "Thumbnail…",
+    ],
+    "size": 14,
+  },
+}
+`;
