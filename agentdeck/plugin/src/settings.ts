@@ -32,7 +32,8 @@ export function normalizeSettings(input: unknown): Settings {
   const o = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>;
   const sources = { ...DEFAULT_SETTINGS.sources };
   for (const s of SOURCES) sources[s] = bool(o[`source_${s}`] ?? (o.sources as Record<string, unknown> | undefined)?.[s], true);
-  const press = Number(o.longPressMs);
+  // a blank PI field arrives as "" (Number("") is 0): treat it as unset
+  const press = typeof o.longPressMs === 'string' && o.longPressMs.trim() === '' ? Number.NaN : Number(o.longPressMs);
   return {
     hubUrl: typeof o.hubUrl === 'string' ? o.hubUrl.trim() : '',
     token: typeof o.token === 'string' ? o.token.trim() : '',

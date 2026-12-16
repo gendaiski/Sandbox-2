@@ -13,7 +13,7 @@ export const PLUGIN_UUID = 'com.ulanzi.ulanzistudio.agentdeck';
 const $UD = new UlanziApi();
 let settings: Settings = DEFAULT_SETTINGS;
 const log = (msg: string, level: 'info' | 'debug' | 'warn' | 'error' = 'info') => {
-  if (level === 'debug' && !settings.debug) return;
+  if (level === 'debug' && !settings.debug && process.env.AGENTDECK_DEBUG !== '1') return;
   try {
     $UD.logMessage(`[agentdeck] ${msg}`, level);
   } catch {

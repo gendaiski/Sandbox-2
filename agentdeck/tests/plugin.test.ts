@@ -405,6 +405,8 @@ describe('settings', () => {
     expect(s).toMatchObject({ hubUrl: 'http://127.0.0.1:1', token: 't', pulse: true, soundOnNeedsYou: true, shortPressWithPrs: 'prs', longPressMs: 2000, debug: true });
     expect(s.sources).toEqual({ 'claude-code': true, codex: false, cursor: false });
     expect(normalizeSettings({ longPressMs: '10' }).longPressMs).toBe(250);
+    expect(normalizeSettings({ longPressMs: '' }).longPressMs).toBe(500); // blank Property Inspector field = default, not 0 -> 250
+    expect(normalizeSettings({ longPressMs: '  ' }).longPressMs).toBe(500);
   });
 
   it('falls back to defaults for junk', () => {

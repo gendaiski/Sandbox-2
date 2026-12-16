@@ -43,7 +43,7 @@ All go through one wire command, `cmd: "state"`, with `param.statelist = [{uuid,
 `text` becomes `textData` + `showtext:true`: Studio overlays it. AgentDeck always passes none and draws text itself.
 V3.1 (Studio >= 3.3.0): `setState`, `setImage({isDefault, icons})`, `setTitle`; not used.
 **Size/format:** the HTML helper `Utils.drawImage/cropImage/drawText` default to **196 x 196** px, PNG base64. Ulanzi marketing says D200
-keys are 196x196. There is no normative size statement. **OPEN:** whether `data` needs a `data:image/png;base64,` prefix
+keys are 196x196. There is no normative size statement. **Evidence for the prefix:** both SDK demos and the simulator's key renderer (`img.src = data`) use a full `data:image/png;base64,...` URL, so AgentDeck sends that form. **STILL OPEN on the real device:** whether `data` needs a `data:image/png;base64,` prefix
 (README only says "base64"); the `setImage` variant explicitly shows a full data URL. Verify in simulator and on device.
 
 ## Events (Studio -> plugin), as emitted over WebSocket
@@ -92,3 +92,19 @@ AgentDeck `pack` therefore produces a plain folder/zip and `install` requires `-
 ## Native modules
 Studio's bundled Node is v20.12.2. Native addons must be shipped inside the plugin folder (`node_modules`). `@napi-rs/canvas`
 uses N-API prebuilt binaries per OS/arch, so the pack step must bundle the matching `@napi-rs/canvas-<platform>` package.
+
+## Findings from running AgentDeck against the simulator (`npm run sim`, 13 checks)
+Verified in `UlanziDeckSimulator`, **not** in Ulanzi Studio.
+- **Simulator bugs (upstream, `server/clients.js`).** The `getGlobalSettings` handler reads `uuid`, `actionid`, `key` and `context`
+  without declaring them, and `setGlobalSettings` reads undeclared `context` and `oldParam`. Both are documented SDK calls; the first
+  caller kills the simulator process with a ReferenceError (a plugin that calls `getGlobalSettings` on connect, or any Property
+  Inspector that saves global settings). `scripts/sim-check.ts` runs against a patched temporary copy and never edits your checkout.
+  To use the simulator by hand, add the missing `const` declarations in those two handlers.
+- **Simulator `run`** = `keydown`, `run`, `keyup` back to back (so `run` always arrives with the key events). The context menu also has
+  separate "key down" / "key up" items (that is how long press is tested); its "long press" item is commented out in the source.
+- **Simulator root detection** needs a parent folder whose name ends in `UlanziDeckSimulator` (`utils.getRootPath`).
+- **Main service UUID** must have exactly 4 segments (`connected` handling: `uuid.split('.').length == 4` means main service).
+- **Property Inspector CSS:** `uspi.css` sets `input[type=checkbox]{display:none}` and draws the box on the following
+  `<label for=...>`. Markup like `<label><input type=checkbox> text</label>` renders **no checkbox**; use `<input id=x><label for=x>`.
+- **`state` frames** reach the simulator UI as `statelist[0]` with `type:1` and are used verbatim as `<img src>`.
+- Plugin ran unchanged under Node v20.12.2 (Studio's bundled version) including `@napi-rs/canvas`.

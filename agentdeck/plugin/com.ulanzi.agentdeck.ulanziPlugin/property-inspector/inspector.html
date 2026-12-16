@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="../libs/css/uspi.css" />
+  <style>
+    .hint { margin: 4px 10px 10px; font-size: 11px; opacity: .7; line-height: 1.4; }
+    .heading { margin: 14px 10px 2px; font-weight: 600; }
+    #test-result { margin-left: 8px; opacity: .85; }
+  </style>
   <script src="../libs/js/constants.js"></script>
   <script src="../libs/js/eventEmitter.js"></script>
   <script src="../libs/js/timers.js"></script>
@@ -11,49 +16,50 @@
 </head>
 <body>
   <div class="uspi-wrapper">
-    <form id="slot-form">
+    <form id="slot-form" onsubmit="return false">
       <div class="uspi-item">
-        <div class="uspi-item-label">Slot # (optional)</div>
+        <div class="uspi-item-label">Slot #</div>
         <input type="number" class="uspi-item-value" name="slot" min="1" max="64" placeholder="auto (key order)" />
       </div>
-      <div class="uspi-item"><div class="uspi-item-label" style="opacity:.7;font-size:11px">Empty = this key takes the next free slot in reading order. Slot 1 always shows the session that most needs you.</div></div>
+      <div class="hint">Empty = this key takes the next free slot in reading order (top row first, left to right). Slot 1 always shows the session that most needs you.</div>
     </form>
 
-    <form id="global-form">
-      <div class="uspi-item"><div class="uspi-item-label"><b>Hub</b> (shared by all keys)</div></div>
+    <form id="global-form" onsubmit="return false">
+      <div class="heading">Hub (shared by all keys)</div>
       <div class="uspi-item">
         <div class="uspi-item-label">Hub URL</div>
         <input type="text" class="uspi-item-value" name="hubUrl" placeholder="http://127.0.0.1:39270 (default)" />
       </div>
       <div class="uspi-item">
         <div class="uspi-item-label">Read token</div>
-        <input type="password" class="uspi-item-value" name="token" placeholder="blank = read ~/.agentdeck/tokens.json" autocomplete="off" />
+        <input type="password" class="uspi-item-value" name="token" placeholder="blank = ~/.agentdeck/tokens.json" autocomplete="off" />
       </div>
       <div class="uspi-item">
-        <div class="uspi-item-label"><button type="button" id="test">Test connection</button> <span id="test-result"></span></div>
+        <div class="uspi-item-label empty"></div>
+        <div class="uspi-item-value no-label" style="margin-left:0"><button type="button" id="test">Test connection</button><span id="test-result"></span></div>
       </div>
 
-      <div class="uspi-item"><div class="uspi-item-label"><b>Show sessions from</b></div></div>
-      <div class="uspi-item"><label><input type="checkbox" name="source_claude-code" checked /> Claude Code</label></div>
-      <div class="uspi-item"><label><input type="checkbox" name="source_codex" checked /> Codex CLI</label></div>
-      <div class="uspi-item"><label><input type="checkbox" name="source_cursor" checked /> Cursor</label></div>
+      <div class="heading">Show sessions from</div>
+      <div class="uspi-item"><div class="uspi-item-value no-label"><input id="source_claude-code" type="checkbox" name="source_claude-code" checked /><label for="source_claude-code">Claude Code</label></div></div>
+      <div class="uspi-item"><div class="uspi-item-value no-label"><input id="source_codex" type="checkbox" name="source_codex" checked /><label for="source_codex">Codex CLI</label></div></div>
+      <div class="uspi-item"><div class="uspi-item-value no-label"><input id="source_cursor" type="checkbox" name="source_cursor" checked /><label for="source_cursor">Cursor</label></div></div>
 
-      <div class="uspi-item"><div class="uspi-item-label"><b>Behaviour</b></div></div>
+      <div class="heading">Behaviour</div>
       <div class="uspi-item">
-        <div class="uspi-item-label">Short press on a session that has PRs</div>
+        <div class="uspi-item-label">Short press, session has PRs</div>
         <select class="uspi-item-value" name="shortPressWithPrs">
           <option value="focus">Focus the agent window (long press = PR view)</option>
           <option value="prs">Open the PR view</option>
         </select>
       </div>
       <div class="uspi-item">
-        <div class="uspi-item-label">Long press threshold (ms)</div>
+        <div class="uspi-item-label">Long press (ms)</div>
         <input type="number" class="uspi-item-value" name="longPressMs" min="250" max="2000" step="50" placeholder="500" />
       </div>
-      <div class="uspi-item"><label><input type="checkbox" name="pulse" /> Pulse keys that need you (about 2 updates/s)</label></div>
-      <div class="uspi-item"><label><input type="checkbox" name="soundOnNeedsYou" /> Play a sound when an agent needs you</label></div>
-      <div class="uspi-item"><label><input type="checkbox" name="debug" /> Debug log (raw key events in the plugin log)</label></div>
-      <div class="uspi-item"><div class="uspi-item-label" style="opacity:.7;font-size:11px">AgentDeck is read-only: it never approves, denies, sends or edits anything in an agent.</div></div>
+      <div class="uspi-item"><div class="uspi-item-value no-label"><input id="pulse" type="checkbox" name="pulse" /><label for="pulse">Pulse keys that need you (about 2 updates/s)</label></div></div>
+      <div class="uspi-item"><div class="uspi-item-value no-label"><input id="soundOnNeedsYou" type="checkbox" name="soundOnNeedsYou" /><label for="soundOnNeedsYou">Play a sound when an agent needs you</label></div></div>
+      <div class="uspi-item"><div class="uspi-item-value no-label"><input id="debug" type="checkbox" name="debug" /><label for="debug">Debug log (raw key events in the plugin log)</label></div></div>
+      <div class="hint">AgentDeck is read-only: it never approves, denies, sends or edits anything in an agent.</div>
     </form>
   </div>
   <script src="inspector.js"></script>
