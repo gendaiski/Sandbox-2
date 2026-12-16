@@ -22,7 +22,7 @@ Rule: record only what the docs say. Where the docs were unreachable, say so and
   | `StopFailure` | turn ended on API error; input `error` (`rate_limit`, `authentication_failed`, `billing_error`, `server_error`, ...), `last_assistant_message`; output ignored |
   | `Interrupt` | interrupt ended the turn (Esc); input `source` (`user|session|system`), `reason` (`stop|permission_denied|rewind|other`); needs v2.1.335+ |
   | `SessionEnd` | input `reason` (`clear|resume|logout|prompt_input_exit|other`); default timeout 1.5 s |
-- Not documented on that page (verify with a real payload before relying): the shape of `tool_response` for PostToolUse, and the `prompt` field name of `UserPromptSubmit` input.
+- `UserPromptSubmit` input has `prompt` (and `session_title` when set). `PostToolUse` input has `tool_response`, whose "exact schema ... depends on the tool" (a string for a failed call); the Bash result shape is **not** specified, so PR-URL scraping treats `tool_response` as opaque text (JSON-stringified).
 - Not provided by any hook: PR URLs, a terminal/window id. AgentDeck derives PR URLs from `Stop.last_assistant_message` and tool output text, and captures `process.ppid` chain in the hook script.
 
 ## Codex CLI — OFFICIAL DOCS NOT REACHABLE
