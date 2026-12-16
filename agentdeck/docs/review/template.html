@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentDeck review console</title>
+<meta name="claude:search" content="Interactive review console for AgentDeck, a read-only Ulanzi D200H plugin that shows live Claude Code, Codex and Cursor session status on LCD keys. Emulated key grid using the real renderer's images, hook-to-state event flow from the real mappers, system and verification matrix, and a review checklist with copyable notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky header with tabs, then one section at a time. Deck = device emulation beside a control panel; stacks below ~860px. */
+:root {
+  --bg: #e9edf2;
+  --panel: #ffffff;
+  --ink: #141a23;
+  --muted: #566173;
+  --line: #cfd6e0;
+  --focus: #1d4ed8;
+  --device: #0e1116;
+  --device-edge: #272d38;
+  --need: #7a3b00;  --need-bg: #fde6c2;
+  --work: #0b3d91;  --work-bg: #dbe8ff;
+  --start: #0b5563; --start-bg: #d3eef2;
+  --wait: #4a3f8f;  --wait-bg: #e6e2fa;
+  --done: #11602f;  --done-bg: #d5f1de;
+  --fail: #8a1620;  --fail-bg: #fbdadd;
+  --stop: #3d4655;  --stop-bg: #e2e6ec;
+  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --panel: #161c25; --ink: #e8ecf2; --muted: #9aa6b8; --line: #2b3441; --focus: #7aa2ff;
+    --device: #05070a; --device-edge: #303846;
+    --need: #ffc275; --need-bg: #4a2d07;
+    --work: #a9c8ff; --work-bg: #11284f;
+    --start: #9fdce8; --start-bg: #0d3640;
+    --wait: #c8c0f5; --wait-bg: #2b2556;
+    --done: #9be5b4; --done-bg: #0f3a20;
+    --fail: #ffb3ba; --fail-bg: #4d1118;
+    --stop: #c1cad8; --stop-bg: #29313d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --panel: #161c25; --ink: #e8ecf2; --muted: #9aa6b8; --line: #2b3441; --focus: #7aa2ff;
+  --device: #05070a; --device-edge: #303846;
+  --need: #ffc275; --need-bg: #4a2d07;
+  --work: #a9c8ff; --work-bg: #11284f;
+  --start: #9fdce8; --start-bg: #0d3640;
+  --wait: #c8c0f5; --wait-bg: #2b2556;
+  --done: #9be5b4; --done-bg: #0f3a20;
+  --fail: #ffb3ba; --fail-bg: #4d1118;
+  --stop: #c1cad8; --stop-bg: #29313d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); }
+h1, h2, h3 { line-height: 1.2; margin: 0; }
+h2 { font-size: 20px; }
+h3 { font-size: 15px; letter-spacing: .01em; }
+p { margin: 0; }
+code, pre, .mono { font-family: var(--mono); font-size: 12.5px; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+button, select, input, textarea { font: inherit; color: inherit; }
+
+header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1180px; margin: 0 auto; padding: 12px 20px 0; display: flex; flex-direction: column; gap: 10px; }
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.brand h1 { font-size: 18px; font-weight: 700; }
+.brand span { color: var(--muted); font-size: 13px; }
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs a { padding: 8px 14px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+nav.tabs a:hover { color: var(--ink); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+section.view { display: none; flex-direction: column; gap: 20px; }
+section.view.on { display: flex; }
+.lead { color: var(--muted); max-width: 70ch; }
+.banner { border: 1px solid var(--line); border-left: 4px solid var(--need); background: var(--panel); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 14px; text-align: left; }
+.btn:hover { border-color: var(--ink); }
+.btn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.hint { color: var(--muted); font-size: 13px; }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.s-needs-you { color: var(--need); background: var(--need-bg); }
+.s-working { color: var(--work); background: var(--work-bg); }
+.s-starting { color: var(--start); background: var(--start-bg); }
+.s-waiting { color: var(--wait); background: var(--wait-bg); }
+.s-done { color: var(--done); background: var(--done-bg); }
+.s-failed { color: var(--fail); background: var(--fail-bg); }
+.s-stopped, .s-idle, .s-removed, .s-ignored { color: var(--stop); background: var(--stop-bg); }
+.t-doc { color: var(--done); background: var(--done-bg); }
+.t-src { color: var(--need); background: var(--need-bg); }
+.t-unv { color: var(--fail); background: var(--fail-bg); }
+
+/* DECK */
+.deck-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+.device { background: var(--device); border: 2px solid var(--device-edge); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.device-top { display: flex; justify-content: space-between; align-items: center; color: #8d98aa; font-size: 12px; font-family: var(--mono); }
+.keys { display: grid; gap: 10px; }
+.keys.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.keys.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 420px; margin: 0 auto; width: 100%; }
+.key { position: relative; padding: 0; border: 2px solid #1a1f27; border-radius: 10px; background: #000; cursor: pointer; aspect-ratio: 1; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.key img { display: block; width: 100%; height: 100%; pointer-events: none; image-rendering: auto; }
+.key:hover { border-color: #5b6679; }
+.key:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.key.first { box-shadow: 0 0 0 3px var(--device), 0 0 0 5px #fff; }
+.key.holding::after { content: ""; position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: #fff; transform-origin: left; animation: fill var(--hold, 500ms) linear forwards; z-index: 3; }
+.key.pressed { border-color: #fff; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.infowin { grid-column: span var(--span, 2); border: 2px solid #1a1f27; border-radius: 10px; background: #12161d; color: #c9d1de; padding: 8px 10px; font-family: var(--mono); font-size: 11px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 0; }
+.infowin b { color: #fff; font-size: 12px; }
+.device-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #8d98aa; font-size: 12px; min-height: 20px; }
+.toast { color: #fff; font-weight: 600; }
+.crumb { color: #8d98aa; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label, .field .lab { font-weight: 600; font-size: 13px; }
+.field select, .field input[type="number"] { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 7px 9px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.check input { width: 18px; height: 18px; accent-color: var(--ink); }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+legend { font-weight: 600; font-size: 13px; padding: 0; margin-bottom: 6px; }
+.scen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.scen .btn { display: flex; flex-direction: column; gap: 2px; }
+.scen .btn small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.scen .btn:hover small { color: var(--muted); }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 7.5em; }
+.log li:first-child { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* DESIGNS */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile, 130px), 1fr)); gap: 14px; }
+.tile { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.tile img { width: 100%; aspect-ratio: 1; display: block; border-radius: 10px; background: #000; border: 1px solid var(--line); }
+.tile figcaption { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.tile figcaption b { color: var(--ink); font-size: 13px; }
+
+/* EVENTS */
+.ev-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+.evlist { display: flex; flex-direction: column; gap: 6px; }
+.evrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 9px 11px; cursor: pointer; text-align: left; }
+.evrow[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.evrow .ev-n { font-weight: 600; font-size: 14px; word-break: break-word; }
+.evrow .ev-a { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+pre { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; max-height: 280px; white-space: pre-wrap; word-break: break-word; }
+.detail { position: sticky; top: 112px; }
+.sample { display: flex; flex-direction: column; gap: 6px; }
+.silent { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+
+/* SYSTEM */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
+.node { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; position: relative; }
+.node h3::before { counter-increment: step; content: counter(step) ". "; color: var(--muted); }
+.node .mono { color: var(--muted); font-size: 12px; }
+.node:not(:last-child)::after { content: "\2192"; position: absolute; right: -12px; top: 50%; transform: translateY(-50%); background: var(--bg); width: 12px; text-align: center; color: var(--muted); font-weight: 700; z-index: 1; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+ul.plain li { padding-left: 18px; position: relative; font-size: 14px; }
+ul.plain li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--done)); }
+ul.plain.no li { --c: var(--fail); }
+ul.plain.partial li { --c: var(--need); }
+ul.plain li small { display: block; color: var(--muted); font-size: 12.5px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+.checks { columns: 2; column-gap: 24px; }
+.checks li { break-inside: avoid; }
+
+/* REVIEW */
+.group { display: flex; flex-direction: column; gap: 10px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.item .q { font-weight: 600; }
+.item .exp { color: var(--muted); font-size: 13px; }
+.item .note { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 7px 9px; width: 100%; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; align-self: start; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; border-right: 1px solid var(--line); }
+.seg label:last-of-type { border-right: 0; }
+.seg input:checked + label.ok { background: var(--done-bg); color: var(--done); }
+.seg input:checked + label.bad { background: var(--fail-bg); color: var(--fail); }
+.seg input:checked + label.skip { background: var(--stop-bg); color: var(--stop); }
+.seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: -3px; }
+#notes-out { width: 100%; min-height: 160px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 10px; font-family: var(--mono); font-size: 12.5px; resize: vertical; }
+.sum { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  .deck-layout, .ev-layout, .grid2, .cols3 { grid-template-columns: minmax(0, 1fr); }
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .node:not(:last-child)::after { content: "\2193"; right: auto; left: 50%; top: auto; bottom: -13px; transform: translateX(-50%); width: auto; }
+  .detail { position: static; }
+  .checks { columns: 1; }
+}
+@media (max-width: 520px) {
+  main { padding: 16px; }
+  .top-in { padding: 10px 16px 0; }
+  .device { padding: 10px; border-radius: 16px; }
+  .keys { gap: 6px; }
+  .scen { grid-template-columns: minmax(0, 1fr); }
+  .item { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .key.holding::after { animation: none; transform: none; }
+  * { scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><h1>AgentDeck review console</h1><span>Ulanzi D200H status keys for Claude Code, Codex and Cursor. Read-only.</span></div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#deck" data-tab="deck">Deck</a>
+      <a href="#designs" data-tab="designs">Key designs</a>
+      <a href="#events" data-tab="events">Event flow</a>
+      <a href="#system" data-tab="system">System</a>
+      <a href="#review" data-tab="review">Review checklist</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ===================== DECK ===================== -->
+<section class="view" id="view-deck" aria-labelledby="h-deck">
+  <div>
+    <h2 id="h-deck">Deck: try the front end and the interaction model</h2>
+    <p class="lead">Every key image below is a PNG produced by the plugin's real renderer, not a mock-up. Sorting, short press, long press, the PR view and the hub-offline state follow the plugin's rules. Sessions are demo data.</p>
+  </div>
+  <div class="banner"><b>What this is not</b><span>This page never ran on a real D200H or in Ulanzi Studio. The key count and the info window position are assumptions: pick the count in the panel. Elapsed times are frozen in this demo.</span></div>
+
+  <div class="deck-layout">
+    <div class="device" aria-label="Emulated Ulanzi D200H">
+      <div class="device-top"><span>D200H (emulated)</span><span id="count-need">0 need you</span></div>
+      <div id="keys" class="keys c5"></div>
+      <div class="device-foot"><span id="toast" class="toast" role="status" aria-live="polite">Press a key. Hold it to open its pull requests.</span><span id="crumb" class="crumb"></span></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Try a hook event</h3>
+        <p class="hint">Each button is what an agent hook would send to the hub. Watch key 1 and the sort order.</p>
+        <div class="scen" id="scen"></div>
+      </div>
+
+      <div class="card">
+        <h3>Property Inspector (replica)</h3>
+        <div class="field"><label for="opt-keys">Keys on the device</label>
+          <select id="opt-keys">
+            <option value="9">9, like the simulator</option>
+            <option value="13" selected>13, per Ulanzi's product pages</option>
+            <option value="14">14, per one review</option>
+            <option value="15">15, as you said</option>
+          </select></div>
+        <fieldset><legend>Show sources</legend>
+          <div class="check"><input type="checkbox" id="f-claude-code" checked><label for="f-claude-code">Claude Code</label></div>
+          <div class="check"><input type="checkbox" id="f-codex" checked><label for="f-codex">Codex CLI</label></div>
+          <div class="check"><input type="checkbox" id="f-cursor" checked><label for="f-cursor">Cursor</label></div>
+        </fieldset>
+        <div class="field"><label for="opt-long">Long press after (ms)</label><input type="number" id="opt-long" min="150" max="2000" step="50" value="500"></div>
+        <div class="check"><input type="checkbox" id="opt-short-pr"><label for="opt-short-pr">Short press opens the PR view when the session has PRs</label></div>
+        <div class="check"><input type="checkbox" id="opt-pulse" checked><label for="opt-pulse">Pulse keys that need you</label></div>
+        <p class="hint" id="pulse-note"></p>
+      </div>
+
+      <div class="card">
+        <h3>What the plugin would do</h3>
+        <ul class="log" id="log" aria-label="Activity log"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>State legend</h3>
+    <div class="legend">
+      <span class="chip s-needs-you">Needs you</span><span class="chip s-failed">Failed</span><span class="chip s-working">Working</span><span class="chip s-starting">Starting</span><span class="chip s-waiting">Waiting</span><span class="chip s-done">Done</span><span class="chip s-stopped">Stopped / idle</span>
+    </div>
+    <p class="hint">Sort order: needs you, failed, working, starting, waiting, done, stopped or idle; within a group the most recent first. Key 1 is always the session that needs you most.</p>
+  </div>
+</section>
+
+<!-- ===================== DESIGNS ===================== -->
+<section class="view" id="view-designs" aria-labelledby="h-designs">
+  <div>
+    <h2 id="h-designs">Key designs: legibility at real size</h2>
+    <p class="lead">The images are 196 by 196 pixels, the size sent to the device. Use the size slider to judge them at smaller sizes. Question to ask: can each state be told apart without relying on colour, and can the title be read?</p>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div class="field"><label for="d-session">Session</label><select id="d-session"></select></div>
+      <div class="field"><label for="d-size">Tile size: <span id="d-size-v">130</span> px</label><input type="range" id="d-size" min="64" max="196" step="2" value="130"></div>
+    </div>
+    <div class="tiles" id="state-tiles"></div>
+  </div>
+  <div class="card">
+    <h3>All key designs from the renderer's golden test set</h3>
+    <p class="hint">These are the 21 images the renderer tests compare against byte-tolerantly. They include the awkward ones: unbreakable long words, identifier titles, Chinese text, 12 and 20 PRs, hub offline.</p>
+    <div class="tiles" id="gold-tiles"></div>
+  </div>
+</section>
+
+<!-- ===================== EVENTS ===================== -->
+<section class="view" id="view-events" aria-labelledby="h-events">
+  <div>
+    <h2 id="h-events">Event flow: from an agent hook to a key colour</h2>
+    <p class="lead">Each row ran the project's real mapper on a sample hook payload. The hook script prints nothing and exits 0 for all of them, so it can never change what an agent does. Trust shows how well the agent's own documentation backs the event.</p>
+  </div>
+  <div class="row" role="group" aria-label="Filter by agent" id="ev-filter"></div>
+  <div class="ev-layout">
+    <div class="evlist" id="evlist"></div>
+    <div class="card detail" id="evdetail" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===================== SYSTEM ===================== -->
+<section class="view" id="view-system" aria-labelledby="h-system">
+  <div>
+    <h2 id="h-system">System: how the pieces fit and what was checked</h2>
+    <p class="lead">Everything runs on your own machine and talks over 127.0.0.1. No cloud service, no outbound network.</p>
+  </div>
+  <div class="flow">
+    <div class="node"><h3>Agents</h3><p>Claude Code, Codex CLI, Cursor call a hook on lifecycle events.</p><span class="mono">hooks, not a screen scrape</span></div>
+    <div class="node"><h3>Hook script</h3><p>One dependency-free file. Posts the event, then exits 0 with empty output, within 800 ms.</p><span class="mono">agentdeck-hook.mjs</span></div>
+    <div class="node"><h3>Hub</h3><p>Keeps one record per session, sorts, expires stale ones, persists to a JSON file.</p><span class="mono">127.0.0.1:39270 · ingest token to write</span></div>
+    <div class="node"><h3>Plugin</h3><p>Renders 196 px key images, throttled to 2 updates per second per key. Holds the read token only.</p><span class="mono">Node 20 inside Studio · read token</span></div>
+    <div class="node"><h3>Studio and D200H</h3><p>Shows the images, reports key down and up. Presses focus a window or open a PR.</p><span class="mono">WebSocket to Studio</span></div>
+  </div>
+
+  <div class="cols3">
+    <div class="card"><h3>Verified here</h3>
+      <ul class="plain">
+        <li>Type check and lint clean<small>TypeScript strict, ESLint on every package.</small></li>
+        <li id="tests-li"></li>
+        <li>Plugin under Studio's own Node version<small>Tests and simulator run also passed under Node 20.12.2.</small></li>
+        <li>Ulanzi's simulator: 13 of 13 checks<small>Real plugin process, real hub, headless browser. Listed below.</small></li>
+        <li>Hook script against a real hub, every Claude event<small>Empty stdout and stderr, exit 0. Hub down, no token, garbage input: still silent.</small></li>
+        <li>Hub security<small>No token gives 401; read token cannot ingest; foreign Host or Origin refused; token file mode 0600.</small></li>
+        <li>Installers are dry-run first<small>Diff shown, backup written, nothing applied to any real config.</small></li>
+        <li>Packaging on Linux<small>Renderer binary loads from the packed folder under Node 20.12.2.</small></li>
+      </ul>
+    </div>
+    <div class="card"><h3>Not verified</h3>
+      <ul class="plain no">
+        <li>A real D200H and Ulanzi Studio<small>Key count (13, 14 or 15), icon data format, event order of a long press, install folder, Studio version.</small></li>
+        <li>Windows and macOS runs<small>Binaries are packed and present but never executed. Window focus has only been unit-tested.</small></li>
+        <li>Codex hooks<small>Official docs returned 403. The shape comes from open-source code.</small></li>
+        <li>Cursor hooks<small>Docs redirected to another site. Cursor can never show needs-you.</small></li>
+        <li>PR links<small>Heuristic: scraped from PR command output and the final message.</small></li>
+      </ul>
+    </div>
+    <div class="card"><h3>Safety rules the code follows</h3>
+      <ul class="plain">
+        <li>Read-only: no key can approve, deny or type into an agent.</li>
+        <li>The PermissionRequest hook can decide permissions in Claude Code; ours prints nothing and runs async.</li>
+        <li>Loopback only. Two tokens: one writes, one reads.</li>
+        <li>No global agent config is edited without a shown diff and <code>--apply</code>.</li>
+        <li>No secrets in the repository; <code>.env.example</code> only.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h3>Tests by package</h3>
+      <table><thead><tr><th>Package</th><th class="num">Tests</th><th>Covers</th></tr></thead><tbody id="tests-body"></tbody></table>
+    </div>
+    <div class="card"><h3>Simulator checks (all pass)</h3>
+      <ul class="plain checks" id="sim-list"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== REVIEW ===================== -->
+<section class="view" id="view-review" aria-labelledby="h-review">
+  <div>
+    <h2 id="h-review">Review checklist: send your findings back</h2>
+    <p class="lead">Mark each item, add a note where something is off, then copy the summary and paste it into the chat. Your answers stay in this browser only.</p>
+  </div>
+  <div class="card">
+    <div class="sum" id="sum"></div>
+    <div class="row"><button class="btn solid" id="copy-btn" type="button">Copy review notes</button><button class="btn" id="clear-btn" type="button">Clear all answers</button><span class="hint" id="copy-msg" role="status"></span></div>
+  </div>
+  <div id="groups" class="group"></div>
+  <div class="card"><h3>Notes to paste back</h3><label class="hint" for="notes-out">Updates as you answer. You can also select and copy it by hand.</label><textarea id="notes-out" readonly></textarea></div>
+</section>
+</main>
+
+<script>
+"use strict";
+const D = /*__DATA__*/null;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, a = {}, ...kids) => { const n = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } kids.forEach(k => n.append(k)); return n; };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STATE_LABEL = { 'needs-you': 'Needs you', working: 'Working', starting: 'Starting', waiting: 'Waiting', done: 'Done', failed: 'Failed', stopped: 'Stopped', idle: 'Idle', removed: 'Removed', ignored: 'Ignored' };
+const SRC_LABEL = { 'claude-code': 'Claude Code', codex: 'Codex CLI', cursor: 'Cursor' };
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
+
+/* ---------- tabs (plain hash routing) ---------- */
+const TABS = ['deck', 'designs', 'events', 'system', 'review'];
+function route() {
+  const h = (location.hash || '#deck').slice(1);
+  const t = TABS.includes(h) ? h : 'deck';
+  TABS.forEach(n => {
+    $('#view-' + n).classList.toggle('on', n === t);
+    const a = $(`nav a[data-tab="${n}"]`);
+    if (n === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+}
+addEventListener('hashchange', route);
+
+/* ---------- deck state ---------- */
+const RANK = { 'needs-you': 0, failed: 1, working: 2, starting: 2.1, waiting: 3, done: 4, stopped: 5, idle: 5 };
+const S = {
+  keys: 13, filters: { 'claude-code': true, codex: true, cursor: true }, longMs: 500, shortPr: false, pulse: true,
+  offline: false, view: 'list', prFor: null, prExpire: 0, phase: 0, counter: 100,
+  sessions: D.sessions.map((s, i) => ({ id: s.id, source: s.source, title: s.title, project: s.project, prs: s.prs, state: s.start, updated: 100 - i })),
+};
+const byId = id => S.sessions.find(s => s.id === id);
+const visible = () => S.sessions.filter(s => S.filters[s.source]).sort((a, b) => RANK[a.state] - RANK[b.state] || b.updated - a.updated || a.id.localeCompare(b.id));
+const needCount = () => visible().filter(s => s.state === 'needs-you').length;
+
+const logEl = $('#log');
+const logLines = [];
+function log(msg) { logLines.unshift(msg); logLines.length = Math.min(logLines.length, 8); logEl.replaceChildren(...logLines.map(t => el('li', { text: t }))); }
+const toastEl = $('#toast');
+let toastTimer = 0;
+function toast(msg) { toastEl.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.textContent = S.view === 'pr' ? 'PR view. Press Back to return.' : 'Press a key. Hold it to open its pull requests.'; }, 3500); }
+
+/* what each slot shows */
+function slotView(i) {
+  if (S.offline) return i === 0 ? { img: D.status.offline, label: 'Hub offline' } : { img: D.blank, label: 'Empty' };
+  if (S.view === 'pr') {
+    const s = byId(S.prFor);
+    if (i === 0) return { img: D.back[s.id], label: 'Back', back: true };
+    const url = s.prs[i - 1];
+    return url ? { img: D.prTiles[url], label: 'Pull request ' + /(\d+)$/.exec(url)[1], url } : { img: D.blank, label: 'Empty' };
+  }
+  const v = visible();
+  if (!v.length) return i === 0 ? { img: D.status.empty, label: 'No agents' } : { img: D.blank, label: 'Empty' };
+  const s = v[i];
+  if (!s) return { img: D.blank, label: 'Empty' };
+  let img = D.tiles[s.id][s.state];
+  if (s.state === 'needs-you' && S.pulse && !reduced && S.phase) img = D.tiles[s.id]['needs-you-pulse'];
+  return { img, s, label: `${SRC_LABEL[s.source]}, ${s.title}, ${STATE_LABEL[s.state]}, ${D.elapsed[s.state]}${s.prs.length ? ', ' + s.prs.length + ' pull requests' : ''}` };
+}
+
+/* ---------- grid ---------- */
+const keysEl = $('#keys');
+let keyEls = [];
+function buildGrid() {
+  const n = S.keys, cols = n === 9 ? 3 : 5, cells = n === 9 ? 9 : 15;
+  keysEl.className = 'keys c' + cols;
+  keysEl.replaceChildren();
+  keyEls = [];
+  for (let i = 0; i < n; i++) {
+    const b = el('button', { class: 'key', type: 'button', 'data-slot': i }, el('img', { alt: '', draggable: 'false' }));
+    wirePress(b, i);
+    keysEl.append(b); keyEls.push(b);
+  }
+  if (cells > n) keysEl.append(el('div', { class: 'infowin', style: `--span:${cells - n}`, id: 'infowin' }));
+  render(true);
+}
+function render(force) {
+  keyEls.forEach((b, i) => {
+    const v = slotView(i);
+    const img = b.firstChild;
+    if (force || img.dataset.k !== v.img) { img.src = v.img; img.dataset.k = v.img; }
+    b.setAttribute('aria-label', `Key ${i + 1}: ${v.label}`);
+    b.classList.toggle('first', i === 0 && S.view === 'list' && !S.offline && visible()[0]?.state === 'needs-you');
+  });
+  const need = needCount();
+  $('#count-need').textContent = need + (need === 1 ? ' needs you' : ' need you');
+  const iw = $('#infowin');
+  if (iw) { const v = visible(); iw.replaceChildren(el('b', { text: S.offline ? 'Hub offline' : v.length + ' sessions' }), el('span', { text: 'Info window (assumed)' }), el('span', { text: need ? need + ' waiting on you' : 'nothing waiting' })); }
+  const left = S.view === 'pr' ? Math.max(0, Math.ceil((S.prExpire - Date.now()) / 1000)) : 0;
+  $('#crumb').textContent = S.view === 'pr' ? `PR view · returns in ${left}s` : (S.offline ? 'hub offline' : '');
+}
+
+/* ---------- presses ---------- */
+let press = null;
+function flash(b) { b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 350); }
+function wirePress(b, slot) {
+  const down = () => {
+    if (press) return;
+    b.style.setProperty('--hold', S.longMs + 'ms');
+    b.classList.add('holding');
+    const p = { slot, b, t0: performance.now(), long: false };
+    p.timer = setTimeout(() => { p.long = true; b.classList.remove('holding'); onLong(slot, b); }, S.longMs);
+    press = p;
+    log(`keydown on key ${slot + 1}`);
+  };
+  const up = () => {
+    if (!press || press.b !== b) return;
+    const p = press; press = null;
+    clearTimeout(p.timer); b.classList.remove('holding');
+    if (!p.long) onShort(slot, b);
+  };
+  const cancel = () => { if (press && press.b === b) { clearTimeout(press.timer); b.classList.remove('holding'); press = null; log('press cancelled (pointer left the key)'); } };
+  b.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); down(); });
+  b.addEventListener('pointerup', up);
+  b.addEventListener('pointercancel', cancel);
+  b.addEventListener('pointerleave', cancel);
+  b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); down(); } });
+  b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); up(); } });
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+function enterPr(s) { S.view = 'pr'; S.prFor = s.id; S.prExpire = Date.now() + 30000; log(`PR view for "${s.project}": Back on key 1, ${s.prs.length} PR key(s)`); toast('PR view. Press Back to return.'); render(); }
+function leavePr(why) { S.view = 'list'; S.prFor = null; log(why); toast('Back to the session list.'); render(); }
+function onShort(slot, b) {
+  const v = slotView(slot);
+  flash(b);
+  if (S.offline) { log('short press ignored: hub offline'); toast('Hub offline. Nothing to open.'); return; }
+  if (S.view === 'pr') {
+    if (v.back) return leavePr('short press on Back: list restored');
+    if (v.url) { log('open in browser: ' + v.url); return toast('Opens in browser: ' + v.url.replace('https://', '')); }
+    return log('short press on an empty key: nothing');
+  }
+  if (!v.s) return log('short press on an empty key: nothing');
+  if (S.shortPr && v.s.prs.length) return enterPr(v.s);
+  log(`short press: focus the ${SRC_LABEL[v.s.source]} window of "${v.s.project}"`);
+  toast(`Brings the window of ${v.s.project} to the front`);
+}
+function onLong(slot, b) {
+  flash(b);
+  const v = slotView(slot);
+  if (S.offline || S.view === 'pr' || !v.s) { log(`long press (${S.longMs} ms): nothing to do here`); return; }
+  if (!v.s.prs.length) { log(`long press (${S.longMs} ms): "${v.s.project}" has no PRs`); toast('This session has no pull requests.'); return; }
+  enterPr(v.s);
+}
+
+/* ---------- scenarios ---------- */
+const SCEN = [
+  { t: 'Claude asks permission', d: 'PermissionRequest', run() { set('cc-posts', 'needs-you', 'claude-code PermissionRequest → needs you'); } },
+  { t: 'Codex asks approval', d: 'PermissionRequest (source-derived)', run() { set('cx-logi', 'needs-you', 'codex PermissionRequest → needs you'); } },
+  { t: 'You answer', d: 'PostToolUse', run() { const s = visible().find(x => x.state === 'needs-you'); if (s) set(s.id, 'working', `${s.source} PostToolUse → working`); else log('nobody needs you right now'); } },
+  { t: 'A turn finishes', d: 'Stop', run() { const s = visible().find(x => x.state === 'working'); if (s) set(s.id, 'done', `${s.source} Stop → done`); else log('nothing is working'); } },
+  { t: 'Cursor run fails', d: 'stop, status error', run() { set('cu-frames', 'failed', 'cursor stop (error) → failed'); } },
+  { t: 'Hub goes offline', d: 'stop the daemon', toggle: true, run() { S.offline = !S.offline; if (S.view === 'pr') { S.view = 'list'; S.prFor = null; } log(S.offline ? 'hub unreachable → key 1 shows Hub offline' : 'hub back → keys repaint'); this.btn.firstChild.textContent = S.offline ? 'Hub comes back' : 'Hub goes offline'; this.btn.setAttribute('aria-pressed', S.offline); render(); } },
+  { t: 'Reset demo', d: 'original sessions', run() { S.sessions.forEach((s, i) => { s.state = D.sessions[i].start; s.updated = 100 - i; }); S.offline = false; S.view = 'list'; S.prFor = null; S.counter = 100; SCEN[5].btn.firstChild.textContent = 'Hub goes offline'; SCEN[5].btn.setAttribute('aria-pressed', 'false'); log('demo reset'); render(); } },
+];
+function set(id, state, msg) { const s = byId(id); s.state = state; s.updated = ++S.counter; log(msg); const first = visible()[0]; if (first && first.id === id && state === 'needs-you') toast(`Key 1 is now ${s.project}`); render(); }
+const scenEl = $('#scen');
+SCEN.forEach(sc => { const b = el('button', { class: 'btn', type: 'button' }, el('span', { text: sc.t }), el('small', { text: sc.d })); sc.btn = b; b.addEventListener('click', () => sc.run()); scenEl.append(b); });
+
+/* ---------- inspector wiring ---------- */
+$('#opt-keys').addEventListener('change', e => { S.keys = +e.target.value; S.view = 'list'; buildGrid(); log(`${S.keys} keys`); });
+for (const src of ['claude-code', 'codex', 'cursor']) $('#f-' + src).addEventListener('change', e => { S.filters[src] = e.target.checked; S.view = 'list'; render(); log(`${SRC_LABEL[src]} ${e.target.checked ? 'shown' : 'hidden'}`); });
+$('#opt-long').addEventListener('input', e => { const v = parseInt(e.target.value, 10); S.longMs = Number.isFinite(v) ? Math.min(2000, Math.max(150, v)) : 500; });
+$('#opt-short-pr').addEventListener('change', e => { S.shortPr = e.target.checked; });
+$('#opt-pulse').addEventListener('change', e => { S.pulse = e.target.checked; render(); });
+if (reduced) { $('#pulse-note').textContent = 'Your system asks for reduced motion, so this demo does not animate the pulse.'; }
+else $('#pulse-note').textContent = 'The pulse swaps two images twice a second, only on needs-you keys.';
+setInterval(() => { S.phase ^= 1; if (S.view === 'pr' && Date.now() > S.prExpire) leavePr('30 s passed: back to the session list'); if (S.view === 'pr' || S.pulse) render(); }, 500);
+
+/* ---------- designs ---------- */
+const dsel = $('#d-session');
+D.sessions.forEach(s => dsel.append(el('option', { value: s.id, text: `${SRC_LABEL[s.source]}: ${s.title}` })));
+function drawStates() {
+  const id = dsel.value;
+  $('#state-tiles').replaceChildren(...[...D.states, 'needs-you-pulse'].map(st => el('figure', { class: 'tile' }, el('img', { src: D.tiles[id][st], alt: `${STATE_LABEL[st] || 'Needs you, pulse frame'} key for ${byId(id).title}` }), el('figcaption', {}, el('b', { text: st === 'needs-you-pulse' ? 'Needs you (pulse frame)' : STATE_LABEL[st] }), el('span', { text: 'elapsed ' + D.elapsed[st === 'needs-you-pulse' ? 'needs-you' : st] })))));
+}
+dsel.addEventListener('change', drawStates);
+$('#d-size').addEventListener('input', e => { document.documentElement.style.setProperty('--tile', e.target.value + 'px'); $('#d-size-v').textContent = e.target.value; });
+document.documentElement.style.setProperty('--tile', '130px');
+$('#gold-tiles').replaceChildren(...D.gold.map(g => el('figure', { class: 'tile' }, el('img', { src: g.file, alt: g.label }), el('figcaption', {}, el('b', { text: g.label }), el('span', { text: g.name })))));
+
+/* ---------- events ---------- */
+const TRUST = { 'Documented by Anthropic': 't-doc', 'Source code only, docs unreachable': 't-src', 'Unverified, docs redirected': 't-unv' };
+let evFilter = 'all', evSel = 0;
+function drawEvents() {
+  const f = $('#ev-filter');
+  f.replaceChildren(...['all', 'claude-code', 'codex', 'cursor'].map(a => { const b = el('button', { class: 'btn', type: 'button', 'aria-pressed': String(evFilter === a), text: a === 'all' ? 'All agents' : SRC_LABEL[a] }); b.addEventListener('click', () => { evFilter = a; evSel = D.rows.findIndex(r => a === 'all' || r.agent === a); drawEvents(); }); return b; }));
+  const list = $('#evlist');
+  list.replaceChildren(...D.rows.map((r, i) => ({ r, i })).filter(({ r }) => evFilter === 'all' || r.agent === evFilter).map(({ r, i }) => {
+    const b = el('button', { class: 'evrow', type: 'button', 'aria-pressed': String(i === evSel) },
+      el('span', { class: 'ev-n', text: r.event + (r.payload.notification_type ? ' · ' + r.payload.notification_type : '') }),
+      el('span', { class: 'chip s-' + r.state, text: STATE_LABEL[r.state] || r.state }),
+      el('span', { class: 'ev-a', text: SRC_LABEL[r.agent] }));
+    b.addEventListener('click', () => { evSel = i; drawEvents(); });
+    return b;
+  }));
+  const r = D.rows[evSel];
+  $('#evdetail').replaceChildren(
+    el('div', { class: 'row' }, el('h3', { text: r.event }), el('span', { class: 'chip ' + TRUST[r.trust], text: r.trust })),
+    el('p', { class: 'hint', text: r.note || 'Standard mapping.' }),
+    el('div', { class: 'sample' }, el('span', { class: 'hint', text: '1. What the agent sends to the hook (sample)' }), el('pre', { text: JSON.stringify(r.payload, null, 2) })),
+    el('div', { class: 'sample' }, el('span', { class: 'hint', text: '2. What the hook posts to the hub' }), el('pre', { text: r.mapped ? JSON.stringify(r.mapped, null, 2) : 'nothing: this event does not change the state' })),
+    el('div', { class: 'row' }, el('span', { class: 'hint', text: '3. Key state' }), el('span', { class: 'chip s-' + r.state, text: STATE_LABEL[r.state] || r.state })),
+    el('div', { class: 'silent', text: 'Hook output: no stdout, no stderr, exit code 0. The agent is never blocked or answered.' }));
+}
+
+/* ---------- system ---------- */
+const total = D.tests.reduce((a, t) => a + t.n, 0);
+$('#tests-li').innerHTML = `<span>${total} automated tests pass</span><small>On Node 22 and on Node 20.12.2, the version Ulanzi Studio bundles.</small>`;
+$('#tests-body').replaceChildren(...D.tests.map(t => el('tr', {}, el('td', { text: t.file }), el('td', { class: 'num', text: String(t.n) }), el('td', { text: t.what }))), el('tr', {}, el('th', { text: 'Total' }), el('td', { class: 'num', text: String(total) }), el('td')));
+$('#sim-list').replaceChildren(...D.simChecks.map(c => el('li', { text: c })));
+
+/* ---------- review checklist ---------- */
+const ITEMS = [
+  { g: 'Front end and user experience (use the Deck tab)', i: [
+    ['U1', 'At a glance, is key 1 clearly the session that needs you?', 'Orange key, label, and the "1" marker. Try "Claude asks permission".'],
+    ['U2', 'Can you tell the states apart without relying on colour?', 'Each state has its own label and glyph. Check the Key designs tab.'],
+    ['U3', 'Are titles readable at key size, including the long and Chinese ones?', 'Look at the three-line cards and the 12 and 20 PR badges.'],
+    ['U4', 'Does short press versus long press feel right?', 'Hold a key with a PR badge. Is 500 ms too short, too long, or fine? Does the progress bar help?'],
+    ['U5', 'Is the PR view understandable, and is Back obvious?', 'Back is key 1. It also returns by itself after 30 s.'],
+    ['U6', 'Is the pulse on needs-you keys welcome or annoying?', 'It can be switched off in the Property Inspector.'],
+    ['U7', 'Is "Hub offline" clear enough and what would you do next?', 'Use "Hub goes offline" in the Deck tab.'],
+    ['U8', 'Is anything missing you would want on a key?', 'For example cost, model name, branch, a count of sessions.'],
+  ] },
+  { g: 'On the real device (only you can do these)', i: [
+    ['D1', 'Plugin appears in Studio as AgentDeck › Agent Slot after install.', 'Send back the install folder you used and the Studio version.'],
+    ['D2', 'How many LCD keys does Studio really offer, and which ids?', '13, 14 or 15. This sets the default slot count.'],
+    ['D3', 'Do the key images show (data URL format)?', 'If keys stay default, tell me; I switch to bare base64.'],
+    ['D4', 'Key 1 shows the session that needs you, in orange.', '"npm run mock" cycles all states.'],
+    ['D5', 'Short press brings the agent window to the front.', 'macOS: allow Ulanzi Studio to control System Events the first time.'],
+    ['D6', 'Long press opens the PR view; a PR key opens the browser; Back returns.', 'If long press does nothing, use the "short press opens PR view" fallback and send the debug log.'],
+    ['D7', 'Pressing a key twice quickly does not act twice.', ''],
+    ['D8', 'Claude Code hooks installed (after reading the diff), live session shows on a key.', '"npm run install:plugin -- claude-hooks" first shows a diff.'],
+    ['D9', 'Codex hooks work (approve the hook inside Codex when asked).', 'Rests on unverified documentation. Tell me what Codex really does.'],
+    ['D10', 'Cursor hooks work, if you use Cursor.', 'It can never show needs-you.'],
+    ['D11', 'Stop the hub: Hub offline within seconds, and recovery on restart.', ''],
+    ['D12', 'Switch Studio page and back: keys repaint.', ''],
+  ] },
+];
+const KEY = 'agentdeck-review-v1';
+let ans = {};
+try { ans = JSON.parse(store.get(KEY) || '{}') || {}; } catch { ans = {}; }
+const save = () => store.set(KEY, JSON.stringify(ans));
+function drawReview() {
+  const g = $('#groups');
+  g.replaceChildren(...ITEMS.map(grp => el('div', { class: 'group' }, el('h3', { text: grp.g }), ...grp.i.map(([id, q, exp]) => {
+    const a = ans[id] || {};
+    const seg = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': `Answer for ${id}` });
+    [['ok', 'ok', 'Works'], ['bad', 'bad', 'Issue'], ['skip', 'skip', 'Skip']].forEach(([v, cls, lab]) => {
+      const inp = el('input', { type: 'radio', name: 'r-' + id, id: `r-${id}-${v}`, value: v });
+      inp.checked = a.v === v;
+      inp.addEventListener('change', () => { ans[id] = { ...ans[id], v }; save(); summarize(); });
+      seg.append(inp, el('label', { for: inp.id, class: cls, text: lab }));
+    });
+    const note = el('input', { type: 'text', class: 'note', id: 'n-' + id, placeholder: 'Note (optional)', 'aria-label': `Note for ${id}`, maxlength: '400' });
+    note.value = a.n || '';
+    note.addEventListener('input', () => { ans[id] = { ...ans[id], n: note.value }; save(); summarize(); });
+    return el('div', { class: 'item' }, el('div', {}, el('div', { class: 'q', text: `${id}. ${q}` }), exp ? el('div', { class: 'exp', text: exp }) : ''), seg, note);
+  }))));
+  summarize();
+}
+function summarize() {
+  const all = ITEMS.flatMap(g => g.i);
+  const cnt = { ok: 0, bad: 0, skip: 0, none: 0 };
+  all.forEach(([id]) => { const v = ans[id]?.v; cnt[v || 'none']++; });
+  $('#sum').replaceChildren(el('span', { class: 'chip s-done', text: cnt.ok + ' work' }), el('span', { class: 'chip s-failed', text: cnt.bad + ' issues' }), el('span', { class: 'chip s-stopped', text: cnt.skip + ' skipped' }), el('span', { class: 'chip s-waiting', text: cnt.none + ' unanswered' }));
+  const lines = ['AgentDeck review notes', ''];
+  ITEMS.forEach(g => { lines.push(g.g); g.i.forEach(([id, q]) => { const a = ans[id]; if (!a || (!a.v && !a.n)) return; const tag = { ok: 'OK   ', bad: 'ISSUE', skip: 'SKIP ' }[a.v] || '     '; lines.push(`[${tag}] ${id} ${q}` + (a.n ? `\n        note: ${a.n}` : '')); }); lines.push(''); });
+  if (!all.some(([id]) => ans[id] && (ans[id].v || ans[id].n))) lines.splice(2, 0, '(no answers yet)');
+  $('#notes-out').value = lines.join('\n');
+}
+$('#copy-btn').addEventListener('click', async () => {
+  const out = $('#notes-out'), msg = $('#copy-msg');
+  try { await navigator.clipboard.writeText(out.value); msg.textContent = 'Copied. Paste it into the chat.'; }
+  catch { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected: copy it by hand.'; }
+});
+$('#clear-btn').addEventListener('click', () => { ans = {}; save(); drawReview(); $('#copy-msg').textContent = 'Cleared.'; });
+
+/* ---------- boot ---------- */
+buildGrid(); drawStates(); drawEvents(); drawReview(); route();
+log('demo loaded: 8 sessions across 3 agents');
+</script>
+</body>
+</html>

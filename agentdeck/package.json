@@ -19,6 +19,7 @@
     "mock": "tsx scripts/mock.ts",
     "build": "tsx scripts/build.ts",
     "sim": "tsx scripts/sim-check.ts",
+    "review": "tsx scripts/review-artifact.ts",
     "pack": "tsx scripts/pack.ts",
     "install:plugin": "tsx scripts/install.ts",
     "test": "vitest run",
