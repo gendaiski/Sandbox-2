@@ -35,3 +35,11 @@ The coding model returns standalone frontend HTML with CSS and JavaScript. It is
 - The original PicoAgents streaming client contract requires a content chunk before the completion chunk; the custom bridge now follows that contract.
 
 Model generation is not instantaneous. The initial complete-page builds took roughly 2.5–3 minutes. Later calls request low reasoning effort and concise HTML. The applications run locally and require the server process to remain running. The old hosted previews remain static demos.
+
+## Final follow-up and persistence
+
+The real PicoAgents follow-up renamed Orbit to Orbit Studio and changed its accent to teal. The original native chat showed the actual completion text, usage and six SDK events. The revised standalone page rendered correctly; pricing and FAQ remained functional.
+
+The original upstream streaming route does not automatically populate the run store. This integration indexes verified real generation artifacts into native PicoAgents history using the official store API, with an explicit `artifact-index` tag and the artifact ID as trace reference. These entries contain actual prompts, returned summaries, timing and usage; they are not claimed to contain a full saved SDK event trace. The completed chat is preserved using the upstream file session store with a timestamp compatibility layer. Native Stop closes the chat stream; an already started CLI generation can continue until completion or the four-minute runtime timeout.
+
+Final restart verification passed. The completed real PicoAgents conversation restored, and the native History page displayed both verified coding outputs with their actual timings and usage. AgentField's stored run retained its actual two-node graph. The live interfaces and both generated pages were left open in Codex browser. Generated mobile layouts and the revised pricing/FAQ interactions were checked. No additional sign-in was required.

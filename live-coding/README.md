@@ -33,3 +33,5 @@ Official connection references:
 - https://developers.openai.com/codex/auth/
 - https://developers.openai.com/codex/noninteractive/
 - https://developers.openai.com/codex/sdk/
+
+Native PicoAgents History indexes verified model outputs with an `artifact-index` tag; generated versions and the completed chat persist locally. AgentField run graphs use captured SDK events. The original Stop button closes a chat stream, but an already started CLI generation may continue until completion or timeout.

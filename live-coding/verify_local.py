@@ -11,6 +11,9 @@ for port in [18861,18862]:
     req=urllib.request.Request(f'http://127.0.0.1:{port}/api/sessions',data=b'{}',headers={'Origin':'https://example.com','Content-Type':'application/json'},method='POST')
     try:urllib.request.urlopen(req);raise AssertionError('Cross-origin write unexpectedly accepted')
     except urllib.error.HTTPError as e:assert e.code==403
+pico_runs=get(18861,'/api/runs');assert len(pico_runs)>=2
+sessions=get(18861,'/api/sessions');assert sessions
+messages=get(18861,'/api/sessions/'+sessions[0]['id']+'/messages')['messages'];assert any(m.get('role')=='assistant' and m.get('content') for m in messages)
 runs=get(18862,'/api/ui/v2/workflow-runs')['runs']
 for r in runs:
     if r['status']!='succeeded':continue

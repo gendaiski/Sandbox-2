@@ -69,6 +69,8 @@ class CodexPicoClient(BaseChatCompletionClient):
     async def create(self,messages,tools=None,output_format=None,**kwargs):
         brief=next((str(m.content) for m in reversed(messages) if m.role=='user'),'')
         r=await generate_page('picoagents',brief)
+        from index_history import index_artifact
+        await index_artifact(r,self)
         text=r['summary']+'\n\nActual HTML generated through the PicoAgents execution loop.\nUse Open page or HTML source in the Powered by Codex bar.\n'+r['url']
         return ChatCompletionResult(message=AssistantMessage(content=text,source='Codex front-end coder'),usage=Usage(duration_ms=r['duration_ms'],llm_calls=1,tokens_input=r['usage'].get('input_tokens',0),tokens_output=r['usage'].get('output_tokens',0)),model=self.model,finish_reason='stop')
     async def create_stream(self,messages,tools=None,output_format=None,**kwargs):
