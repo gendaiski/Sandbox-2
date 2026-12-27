@@ -35,3 +35,17 @@ Official connection references:
 - https://developers.openai.com/codex/sdk/
 
 Native PicoAgents History indexes verified model outputs with an `artifact-index` tag; generated versions and the completed chat persist locally. AgentField run graphs use captured SDK events. The original Stop button closes a chat stream, but an already started CLI generation may continue until completion or timeout.
+
+## Portable front-end walkthroughs
+
+Run demo opens a guided reconstruction using the earlier Codex outputs. The wireframe and intermediate component styling are illustrative. The two Orbit versions are the actual original and revised designs. Flowboard uses one actual output with progressive styling. Offline demos cannot launch Codex. The preview runs in a sandbox restricted to scripts. Changes are temporary until saved as HTML.
+
+Build from the repository root with the original PicoAgents dist, installed AgentField dependencies and the three local fictional artifact folders identified in portable.py under ../Live Coding/artifacts. Generated files and runtime data stay outside Git. Create ../Deliveries if needed.
+
+    Push-Location frontend-demos/agentfield
+    Get-Content ../../live-coding/portable-field.txt -Raw | node --input-type=module
+    Pop-Location
+    python live-coding/portable.py
+    node --experimental-vm-modules live-coding/verify-portable.cjs
+
+The Node check uses stub controls and syntax checks. It does not verify browser rendering.

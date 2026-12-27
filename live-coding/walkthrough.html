@@ -1,0 +1,71 @@
+<style>
+#demo-notice{padding:8px!important;min-height:56px}
+#demo-notice #playbuild,#studio .go{background:#64efc4;color:#072b27;font-weight:750;border:0;padding:10px 22px;border-radius:8px;cursor:pointer;font-size:15px}
+#studio{position:fixed;inset:0;margin:auto;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0e1520;color:#edf3fc;font:14px/1.45 system-ui;border:0;padding:0;color-scheme:dark}
+#studio[open]{display:flex;flex-direction:column}
+#studio header,#studio footer,#stages{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px}
+#studio header{border-bottom:1px solid #354055}
+#studio strong{font-size:17px;margin-right:auto}
+#studio button{background:#192437;border:1px solid #39495e;padding:8px 13px;border-radius:8px;color:inherit;font:inherit;cursor:pointer}
+#studio button:hover,#studio button[aria-pressed=true]{background:#213f40;border-color:#64efc4;color:#85ffdc}
+#studio small{color:#85ffdc;font:12px monospace;letter-spacing:1px}
+#studio #explain{margin:0 18px 12px;color:#c7d7ec}
+#stage{flex:1;min-height:0;overflow:hidden;position:relative;background:radial-gradient(#435065 0.8px,transparent 1px) 0 0/16px 16px,#202c3e}
+#stage iframe{border:0;position:absolute;top:0;left:50%;transform-origin:top left;background:white;max-width:none}
+#stage textarea[hidden]{display:none!important}#stage textarea{position:absolute;inset:0;width:100%;height:100%;padding:20px;font:14px/1.6 monospace;background:#101a28;color:#a4ecd4}
+#studio footer span{margin-right:auto;color:#a7bad4}
+@media(max-width:680px){#studio header,#studio footer,#stages{padding:6px;gap:4px}#studio button{padding:5px 7px;font-size:12px}#studio footer span,#demo-notice span{display:none}#studio #explain{font-size:12px;margin:6px}}
+</style>
+<dialog id="studio" aria-label="Front-end design demo">
+<header><strong>APPNAME &nbsp; / &nbsp; PROJECT</strong><small>DEMO · OFFLINE REPLAY</small><button id="wide">Desktop</button><button id="phone">Mobile</button><button id="quit">Close ✕</button></header>
+<div id="stages"></div><p id="explain" aria-live="polite"></p>
+<div id="stage"><iframe title="Responsive design preview" sandbox="allow-scripts"></iframe><textarea hidden aria-label="Edit generated HTML" spellcheck="false"></textarea></div>
+<footer><span>Built with Codex · Demo data</span><button id="pause">Pause</button><button id="next">Next →</button><button id="edit">Edit HTML</button><button id="download">Save HTML</button><button class="go" id="finish">Try finished page</button></footer>
+</dialog>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const d=document.querySelector('#studio'),q=s=>d.querySelector(s),f=q('iframe'),area=q('textarea'),box=q('#stage'),bar=document.querySelector('#demo-notice'),start=document.createElement('button');
+start.id='playbuild';start.textContent='▶  Run demo · PROJECT';bar.prepend(start);
+const pico='APPNAME'==='PicoAgents', decode=s=>new TextDecoder().decode(Uint8Array.from(atob(s),x=>x.charCodeAt(0)));
+let html=decode('FINALSOURCE'),first=decode('FIRSTSOURCE'),i=0,t,mobile=false;
+const labels=['Wireframe','Components',pico?'Brand revision':'Visual style','Mobile','Try it'];
+const notes=pico?[
+'Brief · Design a team planning website. Block out the navigation, headline, calls to action and product preview.',
+'Build Orbit in indigo. Scroll to inspect feature cards, plan comparisons and FAQs.',
+'Revision · Rename Orbit to Orbit Studio and switch to teal. Keep the pricing and FAQ structure.',
+'Check the narrow layout. Open the menu and see how the columns stack.',
+'Try switching billing periods and expanding FAQs. Edit the HTML to make your own revision.'
+]:[
+'Brief · Design a project app. Reserve space for navigation, metrics and the task board.',
+'Group tasks by status. Add owners, dates, search and filters to the board.',
+'Use teal for actions and colored status labels. Compare the light and dark themes.',
+'Move the sidebar behind a menu and check the task cards at phone width.',
+'Add a task, search for it and switch themes. Edit the HTML to change the design.'
+];
+function resize(){
+const w=mobile?390:Math.max(1152,box.clientWidth),scale=Math.min(1,box.clientWidth/w);
+f.style.cssText='width:'+w+'px;height:'+Math.ceil(box.clientHeight/scale)+'px;transform:translateX(-50%) scale('+scale+')';
+for(const id of ['wide','phone'])q('#'+id).setAttribute('aria-pressed',String((id==='phone')===mobile))
+}
+new ResizeObserver(resize).observe(box);
+function stop(){clearTimeout(t);t=null;q('#pause').textContent=i===4?'Replay':'Play'}
+function show(k,play=false){
+stop();i=k;mobile=i===3;area.hidden=true;q('#edit').textContent='Edit HTML';
+const reveal='@media(prefers-reduced-motion:no-preference){@keyframes showPart{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}header,.hero-copy,.metrics,.board-section,.hero-copy+*,.metric{animation:showPart .6s both}.hero-copy,.metrics{animation-delay:.45s}.hero-copy+*,.board-section{animation-delay:1.15s}.metric:nth-child(2){animation-delay:.65s}.metric:nth-child(3){animation-delay:.9s}}';
+const style=i===0?'body{filter:grayscale(1)} body *{box-shadow:none!important;background-image:none!important;border-radius:3px!important} h1,h2,h3,p,.metric,article,svg,button{color:transparent!important;background:#d8dee6!important;outline:1px solid #a4adba!important} svg *{opacity:0}':i===1&&!pico?'body{filter:grayscale(1)}':'';
+f.srcdoc=(i<2&&first?first:html).replace('</head>','<style>'+(i<3?reveal:'')+style+'</style></head>');
+q('#explain').textContent=notes[i];resize();
+[...q('#stages').children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+q('#next').disabled=i===4;
+if(play&&i<4){t=setTimeout(()=>show(i+1,true),5800);q('#pause').textContent='Pause'}
+}
+labels.forEach((label,n)=>{const b=document.createElement('button');b.textContent=(n+1)+'  '+label;b.onclick=()=>show(n);q('#stages').append(b)});
+start.onclick=()=>{d.showModal();show(0,true)};
+d.onclose=stop;q('#quit').onclick=()=>d.close();
+q('#pause').onclick=()=>t?stop():show(i===4?0:i,true);
+q('#next').onclick=()=>show(Math.min(4,i+1));q('#finish').onclick=()=>show(4);
+q('#phone').onclick=()=>{stop();mobile=true;resize()};q('#wide').onclick=()=>{stop();mobile=false;resize()};
+q('#edit').onclick=()=>{stop();if(area.hidden){area.value=i<2&&first?first:html;area.hidden=false;q('#edit').textContent='Apply code';area.focus()}else{html=area.value;show(4)}};
+q('#download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([area.hidden?html:area.value],{type:'text/html'}));a.download='PROJECT.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+});
+</script>
