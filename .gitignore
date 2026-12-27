@@ -23,3 +23,9 @@ onboarding-data/
 
 # Panda
 styled-system
+
+# Standalone frontend demo build artifacts
+frontend-demos/**/node_modules/
+frontend-demos/**/dist/
+frontend-demos/**/.vite/
+frontend-demos/**/npm-debug.log*
