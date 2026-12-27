@@ -1,0 +1,2 @@
+import {build} from 'vite'
+await build({build:{outDir:'../../../Live Coding/portable-field',assetsInlineLimit:500000},plugins:[{name:'file-router',enforce:'pre',transform(code,id){if(id.endsWith('/src/App.tsx'))return code.replace('BrowserRouter as Router','HashRouter as Router')}}]})

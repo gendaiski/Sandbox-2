@@ -29,3 +29,5 @@ frontend-demos/**/node_modules/
 frontend-demos/**/dist/
 frontend-demos/**/.vite/
 frontend-demos/**/npm-debug.log*
+# Local Python runtime artifacts
+live-coding/__pycache__/
