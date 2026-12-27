@@ -21,3 +21,9 @@ Work is additive in `frontend-demos` on `codex/standalone-picoagents-agentfield-
 All records and outcomes are fictional Demo fixtures. Chat, workflows and playground replay authored results without model/tool calls. Live agent processes, LLMs, MCP connections, evaluation execution, registry publishing, remote discovery, installation/restarts, triggers, monitoring and provenance verification need upstream backends. Unsupported actions return a Demo-labelled unavailable response instead of pretending to execute. Some original native health indicators intentionally remain disabled/disconnected. Public documentation links remain original external links.
 
 Not every backend-dependent settings form is simulated or validated end to end. The original large bundles produce Vite chunk-size warnings; dependency versions were preserved rather than broadly upgraded. No production infrastructure, secrets or user files are deployed.
+
+## Final hosted verification
+
+Both independent owner-private Sites deployments succeeded. The root PicoAgents link opens Overview, and the research detail link survives a full refresh. The corrected AgentField root opens Dashboard; `/runs/demo-run-2` opens the failed case directly, survives refresh, and renders the original native graph. Both final tabs were left open in Codex browser.
+
+No application startup errors or missing assets were observed in these final hosted checks. Intentional HTTP 501 responses remain for unsupported backend controls (for example PicoAgents example import). Older corrected development errors and unrelated extension warnings were kept distinct from final application checks. The complete runtime feature set was not claimed as available.
