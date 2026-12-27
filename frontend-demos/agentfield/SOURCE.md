@@ -14,6 +14,7 @@ The original React interface, styles, navigation, assets, and components are ret
 - Intercepted same-origin API requests and replaced SSE with a local event source. No agent, model, tool, registry, webhook, or backend is contacted.
 - Added three explicitly named Demo cases and a persistent Demo notice/details dialog. Authored results are deterministic simulations, not generated inference.
 - Supported local interactions use browser storage. Unknown backend routes return a clearly labelled HTTP 501 response, rather than a false success.
+- Changed Vite production asset base from the backend-specific `/ui/` prefix to `/` for independent root hosting. The original config reads process environment before `.env.production` is loaded, so the default itself is corrected.
 - Set root base/API environment for the browser-local adapter.
 - Corrected an upstream nested-button row in `src/pages/AgentsPage.tsx`: a keyboard-accessible disclosure container preserves the original appearance and inner action buttons.
 - This source is catalog-pinned v0.1.143-rc.4; the earlier native binary launcher used v0.1.142. No binary launcher was changed.

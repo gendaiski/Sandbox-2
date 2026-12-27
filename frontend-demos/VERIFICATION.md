@@ -12,7 +12,9 @@ Work is additive in `frontend-demos` on `codex/standalone-picoagents-agentfield-
 - PicoAgents: original Overview and entity navigation; seeded agent/orchestrator transcripts; send a message and inspect debug replay; execute workflow through 3/3 completion and result; history list/detail/messages; evaluation dataset; MCP empty-backend state; sidebar and theme controls.
 - AgentField: original dashboard, three-run list, successful/failed/waiting detail headers, native trace/React Flow graph, step input/output, logs, node rows and disclosure, playground selection/execution, Discovery disabled state, Settings, Access management, mobile navigation and readable Demo notice.
 - Browser issues found and corrected: PicoAgents history request text and workflow completion event shape; AgentField root execution status and Discovery response shape; upstream AgentRow nested button markup; mobile Demo notice wrapping; PicoAgents narrow-screen shell crowding.
-- No missing assets observed on the screens inspected. An unrelated browser extension emitted an asynchronous-message warning during local QA. Old console entries from corrected development errors are not final-build failures.
+- The first hosted AgentField version exposed the upstream production `/ui/` asset prefix; its standalone Vite default was corrected to `/` and the production bundle rebuilt.
+- The native PicoAgents Examples gallery renders; importing its upstream examples is backend-only and shows HTTP 501. Dataset creation/evaluation execution and MCP connections are likewise unavailable.
+- No missing assets observed on the inspected local screens. An unrelated browser extension emitted an asynchronous-message warning during local QA. Old console entries from corrected development errors are not final-build failures.
 
 ## Simulated and unavailable
 
